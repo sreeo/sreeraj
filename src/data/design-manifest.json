@@ -1,20 +1,20 @@
 {
-  "trend": "Aldine Incunable (Venice 1499, Hypnerotomachia Poliphili)",
-  "description": "Aldine Incunable (Venice 1499, Hypnerotomachia Poliphili) — The late-15th-century Venetian printed book as Aldus Manutius and Francesco Griffo made it: humanist roman type, wide proportioned margins, woodcut initials, rubricated red-and-black, and text set in goblet and funnel shapes. It is close to the ideal reading page, so long posts stay comfortable, and a dev blog set like a 1499 Venetian folio is a real surprise after six modernist months.",
-  "primaryColor": "#c4201a",
+  "trend": "Risograph Zine",
+  "description": "A self-published zine run off a Riso duplicator: fluorescent pink and medium blue soy inks laid down one drum at a time, multiply overprints, two-ink halftone trek photos, paper grain, slight misregistration (with a footer dial to zero it), tape, staples and rubber-stamp sections. Cover + contents collage on the home page, a staple-spine nav, a calm one-ink reading column for posts.",
+  "primaryColor": "#FF48B0",
   "fonts": [
-    "Anton",
-    "Oswald",
-    "Inter",
-    "JetBrains Mono"
+    "Rubik Mono One",
+    "Space Grotesk",
+    "IBM Plex Serif",
+    "IBM Plex Mono"
   ],
-  "month": "2026-11",
+  "month": "2026-12",
   "fingerprint": {
-    "family": "pre-modern",
-    "era": "1490s–1500s Venice (Aldine press)",
-    "layoutArchetype": "single-column",
-    "typeClass": "serif",
-    "palette": "duotone",
-    "density": "sparse"
+    "family": "medium",
+    "era": "1990s–2020s DIY riso and zine print culture (Japanese stencil duplicators, global indie press)",
+    "layoutArchetype": "collage",
+    "typeClass": "mixed",
+    "palette": "limited",
+    "density": "balanced"
   }
 }

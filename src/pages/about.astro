@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import RisoPhoto from '../components/RisoPhoto.astro';
 
 const pages = await getCollection('pages');
 const about = pages.find((p) => p.data.slug === 'about');
@@ -8,34 +9,28 @@ if (!about) throw new Error('about page missing from pages collection');
 const { Content } = await render(about);
 ---
 
-<BaseLayout
-  title="About — sreeraj.dev"
-  description="Who Sreeraj Rajan is and what he does."
-  section={{ label: 'De auctore', href: '/about/' }}
-  runningTitle="Vita auctoris"
->
-  <div class="folio">
-    <header class="page-head">
-      <span class="liber sc">De auctore</span>
-      <h1 class="page-title">The Author</h1>
+<BaseLayout title="About — sreeraj.dev" description="Who makes this zine: Sreeraj, backend engineer and trekker.">
+  <header class="page-head page-head--plain">
+    <div class="page-head-text">
+      <span class="kicker">Masthead · staff of one</span>
+      <h1 class="page-title overprint" data-ink="The editor">The editor</h1>
       <p class="page-description">
-        Backend engineer, keeper of infrastructure, walker of high passes —
-        and, for this volume, its compositor and printer.
+        Backend engineer, keeper of infrastructure, walker of high passes — and the only
+        person who works at this zine.
       </p>
-      <span class="fleuron" aria-hidden="true">❧</span>
-    </header>
+    </div>
+  </header>
 
-    {about.data.featureImage ? (
-      <figure class="marg portrait">
-        <span class="frame"><img src={about.data.featureImage} alt="Sreeraj's dog, looking directly at the camera" loading="eager" width="400" height="500" /></span>
-        <figcaption class="fig-caption"><b>Fig. i.</b> The guardian of the officina, who approves of nothing until it is fed.</figcaption>
-      </figure>
-    ) : <span class="marg"></span>}
-
-    <div class="prose" data-initial>
+  <div class="editor-page">
+    <div class="prose">
       <Content />
     </div>
-
-    <p class="catchword">Vale.</p>
+    {about.data.featureImage && (
+      <figure class="editor-photo">
+        <span class="tape tape--pink" aria-hidden="true"></span>
+        <RisoPhoto src={about.data.featureImage} alt="Sreeraj's dog, looking straight at the camera" eager width={800} height={1000} />
+        <figcaption>Fig. — head of security. Approves nothing until fed.</figcaption>
+      </figure>
+    )}
   </div>
 </BaseLayout>

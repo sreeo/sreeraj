@@ -1,0 +1,18 @@
+---
+// Registration crosshairs, printed once per drum — the drum-B pass sits a
+// hair off, by however far the sheet slipped.
+const corners = ['tl', 'tr', 'bl', 'br'];
+---
+
+{corners.map((c) => (
+  <svg class={`reg-mark reg-mark--${c}`} viewBox="0 0 22 22" aria-hidden="true" focusable="false">
+    <g fill="none" stroke="currentColor" stroke-width="1.2">
+      <circle cx="11" cy="11" r="5.5" />
+      <path d="M11 0v22M0 11h22" />
+    </g>
+    <g class="rm-b" fill="none" stroke="currentColor" stroke-width="1.2">
+      <circle cx="11" cy="11" r="5.5" />
+      <path d="M11 0v22M0 11h22" />
+    </g>
+  </svg>
+))}

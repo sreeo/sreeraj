@@ -2,7 +2,8 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import WoodcutInitial from '../components/WoodcutInitial.astro';
+import InkDefs from '../components/InkDefs.astro';
+import RegMarks from '../components/RegMarks.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -10,12 +11,9 @@ interface Props {
   description?: string;
   image?: string;
   theme?: 'tech' | 'trek';
-  section?: { label: string; href: string };
-  runningTitle?: string;
-  ground?: 'paper' | 'field';
 }
 
-const { title, description, image, theme = 'tech', section, runningTitle, ground = 'paper' } = Astro.props;
+const { title, description, image, theme = 'tech' } = Astro.props;
 ---
 
 <!doctype html>
@@ -23,13 +21,17 @@ const { title, description, image, theme = 'tech', section, runningTitle, ground
   <head>
     <BaseHead title={title} description={description} image={image} />
   </head>
-  <body class:list={[ground === 'field' && 'ground-field']}>
-    <a href="#main" class="skip-link">Skip to the text</a>
-    <Header section={section} runningTitle={runningTitle} />
-    <main id="main">
-      <slot />
-    </main>
-    <Footer />
-    <WoodcutInitial />
+  <body>
+    <a href="#main" class="skip-link">Skip to the page</a>
+    <InkDefs />
+    <Header />
+    <div class="sheet">
+      <main id="main">
+        <RegMarks />
+        <slot />
+      </main>
+      <Footer />
+    </div>
+    <div class="grain" aria-hidden="true"></div>
   </body>
 </html>

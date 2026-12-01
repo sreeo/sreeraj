@@ -1,154 +1,176 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
-import Goblet from '../components/Goblet.astro';
-import Device from '../components/Device.astro';
-import FormattedDate from '../components/FormattedDate.astro';
-import { SECTIONS, VARIA, sectionFor } from '../utils/sections';
-import { plainText, trimWords } from '../utils/text';
-import { roman } from '../utils/roman';
+import RisoPhoto from '../components/RisoPhoto.astro';
+import { SECTIONS, stampFor } from '../utils/sections';
+import { getIssue, folioOf, issueLabel } from '../utils/issue';
 
-const posts = (await getCollection('blog'))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const featured = posts.filter((p) => p.data.featured);
-const lead = featured[0] ?? posts[0];
-const leadSection = sectionFor(lead.data.tags);
+const posts = await getIssue();
+const { issue, month, year } = issueLabel();
 
-// Chapter numbers run in order of printing, oldest first.
-const numOf = (slug: string) => posts.length - posts.findIndex((p) => p.data.slug === slug);
+// Cover photo: the newest featured trek, printed as a one-ink blue halftone.
+const isTrek = (p: (typeof posts)[number]) => p.data.tags.some((t) => t === 'treks' || t === 'trek');
+const coverStory = posts.find((p) => isTrek(p) && p.data.featured && p.data.featureImage)
+  ?? posts.find((p) => isTrek(p) && p.data.featureImage)
+  ?? posts[0];
+const coverIdx = posts.indexOf(coverStory);
 
-// The goblet: the lead work's description and its opening, ~520 characters.
-const opening = plainText(`${lead.data.description} ${lead.body ?? ''}`);
-const gobletText = trimWords(opening, 560).replace(/[^.!?]$/, (c) => c + '.');
+// Cover lines: the featured pieces that aren't the cover photo.
+const coverLines = posts
+  .map((p, i) => ({ p, i }))
+  .filter(({ p }) => p.data.featured && p !== coverStory)
+  .slice(0, 4);
 
-// The Tabula: every work under exactly one rubric, the miscellany last.
-const groups = [...SECTIONS, VARIA]
-  .map((s) => ({
-    section: s,
-    posts: posts.filter((p) => (sectionFor(p.data.tags)?.name ?? 'varia') === s.name),
-  }))
-  .filter((g) => g.posts.length > 0);
+// Contents: featured pieces get a photo slip, the rest are text slips.
+const lead = posts.find((p) => p.data.featured && p.data.featureImage) ?? posts[0];
+const variantOf = (p: (typeof posts)[number]) =>
+  p === lead ? 'lead' : p.data.featured && p.data.featureImage ? 'photo' : 'text';
 
-// Split the groups across the verso and recto of the second spread.
-const half = posts.length / 2;
-let running = 0;
-const verso: typeof groups = [];
-const recto: typeof groups = [];
-for (const g of groups) {
-  (running < half - 1 ? verso : recto).push(g);
-  running += g.posts.length;
-}
-const catchword = recto[0]?.section.rubric ?? '';
-const year = roman(new Date().getUTCFullYear());
+const counts = SECTIONS.map((s) => ({
+  ...s,
+  count: posts.filter((p) => s.match.some((m) => p.data.tags.includes(m))).length,
+}));
+const lastFolio = folioOf(posts.length - 1);
+const masthead = `— ISSUE ${issue}`;
 ---
 
 <BaseLayout
-  title="sreeraj.dev — the notebooks of Sreeraj Rajan"
-  description="DevOps, Postgres, programming and Himalayan treks — set as a Venetian book of 1499."
-  ground="field"
-  runningTitle="Opera omnia"
+  title={`sreeraj.dev — Issue ${issue}`}
+  description="A self-published zine by Sreeraj: Postgres internals, Kubernetes plumbing, programming and Himalayan trek reports, run off in two inks."
 >
-  <section class="spread" aria-label="Title page">
-    <div class="spread-inner">
-      <div class="leaf leaf--verso">
-        <div class="title-page">
-          <span class="tp-kicker sc">Opera omnia · editio Aldina</span>
-          <h1 class="tp-title">Sreeraj<span class="dot">·</span>dev</h1>
-          <Goblet
-            class="tp-sub goblet--italic"
-            shape="funnel"
-            end=""
-            text="Being the notebooks of Sreeraj Rajan, on DevOps, Postgres and the craft of programming, with certain journeys among the mountains"
-          />
-          <Device class="tp-device" title="The printer's device: an anchor and dolphin, the dolphin coiled as an S" />
-          <p class="tp-imprint sc">
-            Impressum in officina Sreeraj, {year}
-            <span>{posts.length} works in {SECTIONS.length} books and a miscellany</span>
-          </p>
-        </div>
-        <div class="leaf-foot" aria-hidden="true">
-          <span class="catch">Proœmium</span>
-        </div>
+  <!-- ============ COVER ============ -->
+  <section class="cover" aria-labelledby="masthead">
+    <div class="cover-top">
+      <span>Issue {issue}</span>
+      <span class="ct-blue">DevOps · Postgres · Code · Mountains</span>
+      <span>{month} {year}</span>
+    </div>
+
+    <div class="cover-grid">
+      <h1 class="masthead" id="masthead">
+        <span class="sr-only">sreeraj.dev — Issue {issue}</span>
+        <svg viewBox="0 0 1200 236" aria-hidden="true" focusable="false">
+          <text x="0" y="150" font-family="Rubik Mono One, Arial Black, sans-serif" font-size="164" textLength="1200" lengthAdjust="spacingAndGlyphs">SREERAJ.DEV</text>
+          <text class="mh-issue" x="1200" y="228" text-anchor="end" font-family="Rubik Mono One, Arial Black, sans-serif" font-size="58" letter-spacing="-2">{masthead}</text>
+        </svg>
+      </h1>
+
+      <figure class="cover-photo">
+        <RisoPhoto src={coverStory.data.featureImage} mono eager width={1600} height={1200} />
+        <figcaption>
+          On the cover: <a href={`/${coverStory.data.slug}/`}>{coverStory.data.title}</a>, pp. {folioOf(coverIdx)}
+        </figcaption>
+      </figure>
+
+      <div class="cover-lines">
+        <h2 class="kicker">Inside this issue</h2>
+        <ol>
+          {coverLines.map(({ p, i }) => (
+            <li>
+              <a href={`/${p.data.slug}/`}>
+                <span class="cl-pp">{folioOf(i)}</span>
+                <span>
+                  <span class="cl-title">{p.data.title}</span>
+                  <span class="cl-tag">{stampFor(p.data.tags)} · {p.data.readingTime} min</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
       </div>
 
-      <div class="leaf leaf--recto">
-        <article class="proem">
-          <span class="liber sc">Proœmium</span>
-          <h2 class="proem-title"><a href={`/${lead.data.slug}/`}>{lead.data.title}</a></h2>
-          <div class="proem-meta sc">
-            <FormattedDate date={lead.data.pubDate} format="long" />
-            <span class="sep" aria-hidden="true">·</span>
-            {leadSection?.rubric ?? 'Varia'}
-            <span class="sep" aria-hidden="true">·</span>
-            Lectio {lead.data.readingTime} min
-          </div>
-          <Goblet text={gobletText} shape="goblet" lead={2} />
-          <a class="proem-more ruled" href={`/${lead.data.slug}/`}>Read the whole treatise &rarr;</a>
-        </article>
-        <div class="leaf-foot" aria-hidden="true">
-          <span class="sigmark">a.ii</span>
-          <span class="catch">Tabula</span>
+      <p class="cover-blurb">
+        <strong>A zine</strong> about Postgres internals, Kubernetes plumbing and the odd
+        Himalayan pass — written by Sreeraj, run off in blue and pink, one drum at a time.
+      </p>
+    </div>
+
+    <p class="price-sticker" aria-hidden="true"><span><b>₹0</b>take one</span></p>
+  </section>
+
+  <div class="ink-band" aria-hidden="true"></div>
+
+  <!-- ============ CONTENTS SPREAD ============ -->
+  <section class="spread" aria-labelledby="contents-title">
+    <div class="spread-inner">
+      <header class="section-head">
+        <div>
+          <span class="kicker">pp. 04 – {lastFolio}</span>
+          <h2 class="section-title overprint" id="contents-title" data-ink="Contents">Contents</h2>
         </div>
-      </div>
+        <p>
+          {posts.length} pieces, newest on top, cut out and pasted down. Hover a slip and
+          its two inks snap into register.
+        </p>
+      </header>
+
+      <ol class="collage" data-qa="post-list">
+        {posts.map((p, i) => (
+          <li>
+            <PostCard post={p} index={i} folio={folioOf(i)} variant={variantOf(p)} />
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
-  <section class="spread" aria-labelledby="tabula-title">
-    <div class="spread-inner" data-qa="post-list">
-      <div class="leaf leaf--verso">
-        <header class="tabula-head">
-          <span class="liber sc">Index</span>
-          <h2 class="page-title" id="tabula-title">Tabula</h2>
-          <p>of the works contained in this volume, by book</p>
-        </header>
-        {verso.map((g) => (
-          <div class="tabula-group">
-            <h3 class="tabula-rubric">
-              {g.section.name === 'varia' ? <span>{g.section.rubric}</span> : <a href={g.section.href}>{g.section.rubric}</a>}
-              <small>{g.section.liber}</small>
-            </h3>
-            <ol class="git-log-timeline">
-              {g.posts.map((p) => (
-                <li class="gl-entry">
-                  <PostCard title={p.data.title} slug={p.data.slug} pubDate={p.data.pubDate} tags={p.data.tags} num={numOf(p.data.slug)} />
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))}
-        <div class="leaf-foot" aria-hidden="true">
-          <span class="sigmark">a.iii</span>
-          <span class="catch">{catchword}</span>
-        </div>
-      </div>
+  <div class="ink-band ink-band--blue" aria-hidden="true"></div>
 
-      <div class="leaf leaf--recto">
-        {recto.map((g) => (
-          <div class="tabula-group">
-            <h3 class="tabula-rubric">
-              {g.section.name === 'varia' ? <span>{g.section.rubric}</span> : <a href={g.section.href}>{g.section.rubric}</a>}
-              <small>{g.section.liber}</small>
-            </h3>
-            <ol class="git-log-timeline">
-              {g.posts.map((p) => (
-                <li class="gl-entry">
-                  <PostCard title={p.data.title} slug={p.data.slug} pubDate={p.data.pubDate} tags={p.data.tags} num={numOf(p.data.slug)} />
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))}
-        <p class="tabula-sum">
-          The works are numbered in the order they were printed. Every rubric is
-          gathered in the <a class="ruled" href="/tags/">Index rerum</a>; past
-          editions of this book are kept in the <a class="ruled" href="/archive/">Catalogus</a>.
-        </p>
-        <span class="fleuron" aria-hidden="true">❧</span>
-        <div class="leaf-foot" aria-hidden="true">
-          <span class="sigmark">a.iiii</span>
+  <!-- ============ SECTIONS ============ -->
+  <section class="spread" aria-labelledby="sections-title">
+    <div class="spread-inner">
+      <header class="section-head">
+        <div>
+          <span class="kicker">Filed by section</span>
+          <h2 class="section-title overprint" id="sections-title" data-ink="Sections">Sections</h2>
         </div>
+        <p>Four rubber stamps on the editor's desk. Everything else lives under <a class="ink-link" href="/tags/">tags</a>.</p>
+      </header>
+      <ul class="stamp-rack">
+        {counts.map((s) => (
+          <li>
+            <a class="stamp-card" href={s.href}>
+              <span class="sc-no overprint" data-ink={s.no} aria-hidden="true">{s.no}</span>
+              <span class="sc-name">{s.label}</span>
+              <span class="sc-blurb">{s.blurb}</span>
+              <span class="sc-count">{s.count} {s.count === 1 ? 'piece' : 'pieces'} →</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ EDITOR'S LETTER ============ -->
+  <section class="spread" aria-labelledby="letter-title" style="padding-top:0">
+    <div class="spread-inner letter">
+      <div class="letter-body">
+        <span class="kicker">From the editor</span>
+        <h2 class="section-title" id="letter-title" style="margin:16px 0 32px">Why a zine?</h2>
+        <p>
+          Because the internet got smooth. This is a notebook kept by a backend engineer
+          who spends weekdays inside Postgres query plans and Kubernetes manifests, and
+          some weekends above 3,500 metres. The two don't obviously belong together, which
+          is exactly what zines are for.
+        </p>
+        <p>
+          Every month the whole thing gets reprinted in a new style. This issue is set
+          on a Riso: two inks, slight misregistration, staples. Dial the drum offset to
+          zero in the footer if it bothers you.
+        </p>
+        <p class="letter-sign">— Sreeraj, editor &amp; only staff</p>
       </div>
+      <aside class="letter-aside" aria-label="More from the zine">
+        <span class="tape tape--blue" aria-hidden="true"></span>
+        <h3>Also in the bag</h3>
+        <ul>
+          <li><a class="ink-link" href="/about/">Meet the editor</a></li>
+          <li><a class="ink-link" href="/contact/">Write a letter</a></li>
+          <li><a class="ink-link" href="/archive/">Back issues shelf</a></li>
+          <li><a class="ink-link" href="/tags/">The stamp drawer (all tags)</a></li>
+          <li><a class="ink-link" href="/rss.xml">Subscribe by RSS</a></li>
+        </ul>
+      </aside>
     </div>
   </section>
 </BaseLayout>

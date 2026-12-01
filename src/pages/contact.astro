@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import RisoPhoto from '../components/RisoPhoto.astro';
 
 const pages = await getCollection('pages');
 const contact = pages.find((p) => p.data.slug === 'contact');
@@ -8,34 +9,37 @@ if (!contact) throw new Error('contact page missing from pages collection');
 const { Content } = await render(contact);
 ---
 
-<BaseLayout
-  title="Contact — sreeraj.dev"
-  description="How to reach Sreeraj Rajan."
-  section={{ label: 'Epistolae', href: '/contact/' }}
-  runningTitle="Epistolae ad auctorem"
->
-  <div class="folio">
-    <header class="page-head">
-      <span class="liber sc">Epistolae</span>
-      <h1 class="page-title">Correspondence</h1>
+<BaseLayout title="Letters — sreeraj.dev" description="How to write to Sreeraj: letters to the editor.">
+  <header class="page-head page-head--plain">
+    <div class="page-head-text">
+      <span class="kicker">Letters to the editor</span>
+      <h1 class="page-title overprint" data-ink="Write in">Write in</h1>
       <p class="page-description">
-        Letters to the press are welcome — corrections, questions about a
-        treatise, and plans for a trek. Replies are slower above three thousand metres.
+        Corrections, questions about a piece, or plans for a trek — all letters read.
+        Replies are slower above three thousand metres.
       </p>
-      <span class="fleuron" aria-hidden="true">❧</span>
-    </header>
-
-    {contact.data.featureImage ? (
-      <figure class="marg portrait">
-        <span class="frame"><img src={contact.data.featureImage} alt="A mountain view from one of Sreeraj's treks" loading="eager" width="400" height="500" /></span>
-        <figcaption class="fig-caption"><b>Fig. i.</b> Whence the slower replies are sent.</figcaption>
-      </figure>
-    ) : <span class="marg"></span>}
-
-    <div class="prose epistola" data-qa="contact">
-      <p>The printer may be reached by any of the following means:</p>
-      <Content />
-      <p class="epistola-seal">Datum in officina Sreeraj — written in the officina, and answered as soon as the ink is dry.</p>
     </div>
+  </header>
+
+  <div class="editor-page">
+    <div class="prose" data-qa="contact">
+      <div class="coupon">
+        <h2>Cut out &amp; keep — how to reach the editor</h2>
+        <Content />
+        <p>
+          Letters about a specific piece are best with its page number (the
+          <span class="folio">pp. 00</span> on every slip), so the editor can find it in the stack.
+          Pitches for guest pieces on Postgres, infrastructure or Himalayan routes are
+          welcome too — this zine has a staff of one and is always short of copy.
+        </p>
+      </div>
+    </div>
+    {contact.data.featureImage && (
+      <figure class="editor-photo">
+        <span class="tape tape--blue" aria-hidden="true"></span>
+        <RisoPhoto src={contact.data.featureImage} alt="A mountain view from one of Sreeraj's treks" eager width={800} height={1000} />
+        <figcaption>Fig. — where the slower replies get written.</figcaption>
+      </figure>
+    )}
   </div>
 </BaseLayout>

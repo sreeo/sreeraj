@@ -1,16 +1,39 @@
 ---
-import Device from './Device.astro';
+import Misregistration from './Misregistration.astro';
+import { issueLabel } from '../utils/issue';
+const { issue, month, year } = issueLabel();
 ---
 
 <footer class="site-footer" data-qa="site-footer">
-  <Device letters={false} />
-  <p class="footer-imprint sc">Impressum in officina Sreeraj, MMXXVI</p>
-  <p class="footer-gloss">Set in Cardo &amp; EB Garamond after the types Francesco Griffo cut for Aldus Manutius; printed in two inks.</p>
-  <ul class="footer-links">
-    <li><a href="/tags/">Index rerum</a></li>
-    <li><a href="/archive/">Catalogus</a></li>
-    <li><a href="/contact/">Epistolae</a></li>
-    <li><a href="/rss.xml">RSS</a></li>
-  </ul>
-  <p class="registrum"><b>Registrum.</b> a b c d e f g h i k l m n o p — omnes sunt quaterni, praeter p qui est ternus.</p>
+  <div class="ink-band ink-band--blue" aria-hidden="true"></div>
+  <div class="footer-inner">
+    <div class="colophon">
+      <p class="colophon-title overprint" data-ink="Colophon">Colophon</p>
+      <p>
+        sreeraj.dev, issue {issue}. Run off in {month} {year} on a stencil duplicator
+        in two soy inks, one drum at a time, on 80gsm newsprint. Folded, stapled and
+        left at the counter. Take one.
+      </p>
+      <div class="inks" aria-label="Inks used">
+        <span><i style="background:#3255A4"></i>Medium Blue</span>
+        <span><i style="background:#FF48B0"></i>Fluoro Pink</span>
+        <span><i style="background:#FFE800"></i>Yellow</span>
+      </div>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <h2>Elsewhere in the zine</h2>
+      <ul>
+        <li><a class="ink-link" href="/tags/">All tags</a></li>
+        <li><a class="ink-link" href="/archive/">Back issues</a></li>
+        <li><a class="ink-link" href="/about/">About</a></li>
+        <li><a class="ink-link" href="/contact/">Letters</a></li>
+        <li><a class="ink-link" href="/rss.xml">RSS</a></li>
+      </ul>
+    </nav>
+    <Misregistration />
+  </div>
+  <div class="footer-base">
+    <span>© {year} Sreeraj · photocopy freely, credit kindly</span>
+    <span>Set in Rubik Mono One, Space Grotesk &amp; IBM Plex</span>
+  </div>
 </footer>

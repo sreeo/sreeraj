@@ -1,55 +1,51 @@
 ---
-// A post in two settings: a line of the Tabula (small caps, dotted leader to
-// its date) or a register entry with its woodcut in the outer margin.
+// A cut-and-pasted slip: tape strip, folio, rubber-stamped section, and —
+// for pieces with a photo — a two-ink halftone. Text-only slips print their
+// folio as a big two-ink numeral instead.
+import type { CollectionEntry } from 'astro:content';
 import FormattedDate from './FormattedDate.astro';
-import { romanLower } from '../utils/roman';
-import { sectionFor } from '../utils/sections';
+import RisoPhoto from './RisoPhoto.astro';
+import { stampFor } from '../utils/sections';
+import { getThemeForTags } from '../utils/theme';
+import { tiltOf, trim } from '../utils/issue';
 
 interface Props {
-  title: string;
-  slug: string;
-  description?: string;
-  pubDate: Date;
-  tags?: string[];
-  readingTime?: number;
-  featureImage?: string;
-  num: number;
-  variant?: 'tabula' | 'register';
+  post: CollectionEntry<'blog'>;
+  index: number;
+  folio: string;
+  variant?: 'photo' | 'text' | 'lead';
+  heading?: 'h2' | 'h3';
 }
 
-const { title, slug, description, pubDate, tags = [], readingTime = 1, featureImage, num, variant = 'tabula' } = Astro.props;
-const section = sectionFor(tags);
+const { post, index, folio, variant = 'text', heading = 'h3' } = Astro.props;
+const { title, slug, description, pubDate, tags, readingTime, featureImage } = post.data;
+const theme = getThemeForTags(tags);
+const H = heading;
+const tapes = ['', 'tape--pink', 'tape--blue', 'tape--left', 'tape--right tape--pink', 'tape--left tape--blue'];
+const tape = tapes[index % tapes.length];
+const showPhoto = variant !== 'text' && featureImage;
 ---
 
-{variant === 'tabula' ? (
-  <a href={`/${slug}/`} class="post-card tabula-line" data-qa="post-card">
-    <span class="tl-num" aria-hidden="true">{romanLower(num)}</span>
-    <span class="gl-msg">{title}</span>
-    <span class="tl-leader" aria-hidden="true"></span>
-    <span class="gl-hash"><FormattedDate date={pubDate} /></span>
-  </a>
-) : (
-  <article class="post-card post-card--register" data-qa="post-card">
-    <div class="pc-body">
-      <span class="pc-num" aria-hidden="true">Cap. {romanLower(num)}</span>
-      <h2 class="post-card-title"><a href={`/${slug}/`}>{title}</a></h2>
-      {description && <p class="post-card-desc">{description}</p>}
-      <div class="post-card-meta sc">
-        <FormattedDate date={pubDate} format="long" />
-        <span class="sep" aria-hidden="true">·</span>
-        <span>Lectio {readingTime} min</span>
-        {section && (
-          <>
-            <span class="sep" aria-hidden="true">·</span>
-            <span>{section.rubric}</span>
-          </>
-        )}
-      </div>
-    </div>
-    {featureImage && (
-      <figure class="pc-figure frame" aria-hidden="true">
-        <img src={featureImage} alt="" width="400" height="300" />
-      </figure>
-    )}
-  </article>
-)}
+<article
+  class:list={['post-card', `post-card--${showPhoto ? variant : 'text'}`]}
+  data-qa="post-card"
+  data-theme={theme}
+  style={`--r:${tiltOf(index)}`}
+>
+  <span class:list={['tape', tape]} aria-hidden="true"></span>
+  {showPhoto && <RisoPhoto class="post-card-photo" src={featureImage} eager={variant === 'lead'} />}
+  <div class="slip-body">
+    {!showPhoto && <p class="slip-numeral overprint" data-ink={folio} aria-hidden="true">{folio}</p>}
+    <p class="post-card-meta">
+      <span class="folio">pp. {folio}</span>
+      <FormattedDate date={pubDate} />
+      <span class="stamp">{stampFor(tags)}</span>
+    </p>
+    <H class="post-card-title"><a href={`/${slug}/`}>{title}</a></H>
+    {description && <p class="post-card-description">{trim(description, 180)}</p>}
+    <p class="post-card-foot">
+      <span>{readingTime} min read</span>
+      <span class="go" aria-hidden="true">Turn to pp. {folio} →</span>
+    </p>
+  </div>
+</article>

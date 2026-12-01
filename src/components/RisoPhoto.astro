@@ -1,0 +1,19 @@
+---
+// A photograph run through two drums: drum A (blue) as the base halftone,
+// drum B (pink, or yellow for treks) screened into dots and overprinted.
+interface Props {
+  src: string;
+  alt?: string;
+  class?: string;
+  mono?: boolean;
+  eager?: boolean;
+  width?: number;
+  height?: number;
+}
+const { src, alt = '', class: cls, mono = false, eager = false, width = 1200, height = 900 } = Astro.props;
+---
+
+<div class:list={['riso-photo', mono && 'riso-photo--mono', cls]} style={`--img:url('${src}')`}>
+  <img src={src} alt={alt} width={width} height={height} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  {!mono && <span class="riso-layer" aria-hidden="true"></span>}
+</div>
