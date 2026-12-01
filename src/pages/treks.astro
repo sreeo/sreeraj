@@ -1,7 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import TagLayout from '../layouts/TagLayout.astro';
+import { SECTIONS } from '../utils/sections';
 
+const section = SECTIONS.find((s) => s.name === 'treks')!;
 const posts = (await getCollection('blog'))
   .filter((p) => p.data.tags.includes('treks') || p.data.tags.includes('trek'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
@@ -9,9 +11,8 @@ const posts = (await getCollection('blog'))
 
 <TagLayout
   title="Treks"
-  liber="Liber quartus"
-  rubric="Itinera"
-  description="Himalayan passes and summits — itineraries, altitudes, and the days the weather won."
+  kicker={`Section ${section.no} of 04 · printed in blue & yellow`}
+  description={section.blurb}
   theme="trek"
   posts={posts}
 />

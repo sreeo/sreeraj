@@ -2,18 +2,15 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Folium deest — sreeraj.dev" description="This leaf is wanting." runningTitle="Folium deest">
-  <div class="folio">
-    <header class="page-head">
-      <span class="liber sc">Folium cdiv deest</span>
-      <h1 class="page-title">This leaf is wanting</h1>
-      <p class="page-description">
-        As a bibliographer would note it: <i>lacks leaf 404</i>. The page you
-        were sent to was cut from the gathering, bound into another volume, or
-        never set in type at all.
-      </p>
-      <div class="lacuna" aria-hidden="true"><span>lacuna</span></div>
-      <a href="/" class="cta">Return to the Tabula</a>
-    </header>
-  </div>
+<BaseLayout title="Misprint — sreeraj.dev" description="This page didn't make it through the press.">
+  <section class="misprint">
+    <span class="kicker">Error 404 · page not found</span>
+    <h1 class="page-title overprint" data-ink="Misprint">Misprint</h1>
+    <p class="page-description">
+      This page jammed in the drum and never came out the other side. Re-inking<span class="cursor-blink" aria-hidden="true"></span>
+    </p>
+    <p style="margin-top:32px;font-family:var(--font-stamp);font-weight:700">
+      <a class="ink-link" href="/">Back to the cover</a> &nbsp;·&nbsp; <a class="ink-link" href="/archive/">Browse back issues</a>
+    </p>
+  </section>
 </BaseLayout>

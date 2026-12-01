@@ -1,13 +1,11 @@
 ---
+// A calm single column printed in one ink. Only the title spread, pull
+// quotes, figures and section breaks go through the second drum.
 import BaseLayout from './BaseLayout.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import TagList from '../components/TagList.astro';
-import Goblet from '../components/Goblet.astro';
-import Device from '../components/Device.astro';
-import Marginalia from '../components/Marginalia.astro';
-import { sectionFor } from '../utils/sections';
-import { roman, romanLower, latinMonth } from '../utils/roman';
-import { trimWords } from '../utils/text';
+import RisoPhoto from '../components/RisoPhoto.astro';
+import { sectionFor, stampFor } from '../utils/sections';
 
 interface TrekStatsData {
   elevation?: string;
@@ -22,7 +20,6 @@ interface TrekStatsData {
 
 interface Props {
   title: string;
-  slug: string;
   description?: string;
   pubDate: Date;
   updatedDate?: Date;
@@ -31,7 +28,7 @@ interface Props {
   author?: string;
   readingTime?: number;
   theme?: 'tech' | 'trek';
-  num: number;
+  folio: string;
   prevPost?: { slug: string; title: string } | null;
   nextPost?: { slug: string; title: string } | null;
   trekStats?: TrekStatsData;
@@ -40,148 +37,104 @@ interface Props {
 const {
   title, description, pubDate, updatedDate, featureImage,
   tags = [], author = 'Sreeraj', readingTime = 1, theme = 'tech',
-  num, prevPost = null, nextPost = null, trekStats,
+  folio, prevPost = null, nextPost = null, trekStats,
 } = Astro.props;
 
 const section = sectionFor(tags);
 const showUpdated = updatedDate && updatedDate.toISOString().slice(0, 10) !== pubDate.toISOString().slice(0, 10);
 
-const statRows: Array<[string, string]> = trekStats
+const statRows = trekStats
   ? ([
-      ['Altitudo', trekStats.elevation],
-      ['Via', trekStats.distance],
-      ['Dies', trekStats.duration],
-      ['Labor', trekStats.difficulty],
-      ['Castra', trekStats.basecamp],
-      ['Tempus', trekStats.season],
+      ['Summit', trekStats.elevation],
+      ['Distance', trekStats.distance],
+      ['Duration', trekStats.duration],
+      ['Difficulty', trekStats.difficulty],
+      ['Basecamp', trekStats.basecamp],
+      ['Season', trekStats.season],
     ].filter(([, v]) => v) as Array<[string, string]>)
   : [];
-
-// A small woodcut of the ascent, from start to peak altitude.
 const ascent = trekStats?.startAlt && trekStats?.peakAlt ? { from: trekStats.startAlt, to: trekStats.peakAlt } : null;
-
-const longDate = pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const colophon =
-  `Here ends the treatise ${title}, written by ${author} and imprinted in the officina of Sreeraj ` +
-  `on the ${romanLower(pubDate.getUTCDate())} day of ${latinMonth(pubDate)} in the year ${roman(pubDate.getUTCFullYear())}, ` +
-  `which is to say ${longDate}. Laus Deo.`;
-const catchword = nextPost?.title.split(/\s+/)[0] ?? prevPost?.title.split(/\s+/)[0];
-const catchTarget = nextPost ?? prevPost;
+const dek = description && description.length > 240 ? `${description.slice(0, 236).replace(/\s+\S*$/, '')}…` : description;
 ---
 
-<BaseLayout
-  title={`${title} — sreeraj.dev`}
-  description={description}
-  image={featureImage}
-  theme={theme}
-  section={section ? { label: section.rubric, href: section.href } : { label: 'Varia', href: '/tags/' }}
-  runningTitle={title}
->
-  <article class="folio post">
-    <header class="post-header">
-      <span class="incipit sc">
-        Incipit {section ? <a href={section.href}>{section.rubric}</a> : 'Varia'} · capitulum {romanLower(num)}
-      </span>
-      <h1 class="post-header-title" data-qa="post-title">{title}</h1>
-      {description && <p class="page-description">{description.length > 220 ? `${trimWords(description, 200)} …` : description}</p>}
+<BaseLayout title={`${title} — sreeraj.dev`} description={description} image={featureImage} theme={theme}>
+  <article>
+    <header class="title-spread">
+      <div class="title-spread-inner">
+        <div class="ts-top">
+          {section
+            ? <a class="stamp stamp--section" href={section.href}>Section {section.no} · {section.label}</a>
+            : <span class="stamp stamp--section">{stampFor(tags)}</span>}
+          <span class="kicker">{theme === 'trek' ? 'Trip report' : 'Field notes'}</span>
+          <span class="folio">pp. {folio}</span>
+        </div>
+        <h1 class="post-header-title overprint" data-qa="post-title" data-ink={title}>{title}</h1>
+        {dek && <p class="post-dek">{dek}</p>}
+        <div class="post-header-meta">
+          <span class="phm-item"><span class="phm-label">Printed</span><FormattedDate date={pubDate} format="long" /></span>
+          {showUpdated && <span class="phm-item"><span class="phm-label">Reprinted</span><FormattedDate date={updatedDate!} format="long" /></span>}
+          <span class="phm-item"><span class="phm-label">By</span>{author}</span>
+          <span class="phm-item"><span class="phm-label">Read</span>{readingTime} min</span>
+          {tags.length > 0 && <TagList tags={tags} />}
+        </div>
+      </div>
     </header>
 
-    <aside class="marg post-header-meta" aria-label="About this work">
-      <dl>
-        <div>
-          <dt>Impressum</dt>
-          <dd><FormattedDate date={pubDate} format="long" /><span class="roman-date"><FormattedDate date={pubDate} format="roman" /></span></dd>
-        </div>
-        {showUpdated && (
-          <div>
-            <dt>Emendatum</dt>
-            <dd><FormattedDate date={updatedDate} format="long" /></dd>
-          </div>
-        )}
-        <div>
-          <dt>Auctor</dt>
-          <dd>{author}</dd>
-        </div>
-        <div>
-          <dt>Lectio</dt>
-          <dd>{readingTime} {readingTime === 1 ? 'minute' : 'minutes'}</dd>
-        </div>
-        {tags.length > 0 && (
-          <div>
-            <dt>Rubricae</dt>
-            <dd><TagList tags={tags} /></dd>
-          </div>
-        )}
-      </dl>
-      {statRows.length > 0 && (
-        <section class="trek-journal" aria-label="Itinerarium">
-          <h2>Itinerarium</h2>
-          <dl>
-            {statRows.map(([k, v]) => (
-              <div>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-          {ascent && (
-            <svg class="ascent" viewBox="0 0 200 70" role="img" aria-label={`Ascent from ${ascent.from} m to ${ascent.to} m`}>
-              <path d="M2 66 L40 52 L62 58 L96 30 L114 40 L150 8 L168 22 L198 66" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-              <path d="M150 8 v-6 l8 3 l-8 3" fill="currentColor" />
-              <text x="2" y="44" font-size="11" fill="currentColor" font-family="EB Garamond, serif" font-style="italic">{ascent.from} m</text>
-              <text x="142" y="12" font-size="11" fill="currentColor" font-family="EB Garamond, serif" font-style="italic" text-anchor="end">{ascent.to} m</text>
-            </svg>
-          )}
-        </section>
-      )}
-    </aside>
-
     {featureImage && (
-      <figure class="trek-hero-wrap frame">
-        <img src={featureImage} alt="" loading="eager" />
-        <figcaption><b>Fig. i.</b> {title}.</figcaption>
+      <figure class="trek-hero-wrap">
+        <span class="tape tape--left" aria-hidden="true"></span>
+        <span class="tape tape--right tape--pink" aria-hidden="true"></span>
+        <RisoPhoto src={featureImage} eager width={1600} height={900} />
+        <figcaption><span>Fig. 1 — {title}</span><span>two-ink halftone</span></figcaption>
       </figure>
     )}
 
-    <div
-      class:list={['prose', theme === 'trek' && 'trek-prose']}
-      data-qa="post-body"
-      data-initial
-      data-marginalia
-      data-fig-start={featureImage ? 2 : 1}
-    >
+    {statRows.length > 0 && (
+      <section class="trek-journal" aria-label="Trail card">
+        <span class="tape" aria-hidden="true"></span>
+        <h2>Trail card</h2>
+        <dl>
+          {statRows.map(([k, v]) => (
+            <div><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
+        {ascent && (
+          <svg class="ascent" viewBox="0 0 600 90" role="img" aria-label={`Ascent from ${ascent.from} m to ${ascent.to} m`}>
+            <path d="M4 82 L90 66 L140 72 L230 40 L280 52 L380 14 L420 30 L470 22 L596 82" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M4 86 H596" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" />
+            <path d="M380 14 v-12 l14 5 l-14 5" fill="currentColor" />
+            <text x="4" y="58" font-size="14" fill="currentColor" font-family="IBM Plex Mono, monospace">{ascent.from} m</text>
+            <text x="370" y="12" font-size="14" fill="currentColor" font-family="IBM Plex Mono, monospace" text-anchor="end">{ascent.to} m</text>
+          </svg>
+        )}
+      </section>
+    )}
+
+    <div class:list={['prose', theme === 'trek' && 'trek-prose']} data-qa="post-body">
       <slot />
     </div>
 
-    <footer class="colophon">
-      <span class="colophon-label sc">Colophon</span>
-      <Goblet text={colophon} shape="funnel" tag="p" />
-      <Device />
-      {catchword && catchTarget && (
-        <span class="catchword">
-          <a href={`/${catchTarget.slug}/`} aria-label={`Next: ${catchTarget.title}`}>{catchword}</a>
-        </span>
-      )}
-    </footer>
+    <p class="post-end"><span class="pe-mark" aria-hidden="true"></span> End of piece · pp. {folio} <span class="pe-mark" aria-hidden="true"></span></p>
 
-    <nav class="post-nav" aria-label="Adjacent works">
+    <div class="ink-band" aria-hidden="true"></div>
+
+    <nav class="post-nav" aria-label="Turn the page">
       {prevPost ? (
         <a href={`/${prevPost.slug}/`} class="post-nav-link">
-          <span class="post-nav-border">&larr; Liber prior</span>
+          <span class="post-nav-border">← Older piece</span>
           <span class="post-nav-title">{prevPost.title}</span>
         </a>
       ) : (
-        <div class="post-nav-empty">The first work in the volume.</div>
+        <div class="post-nav-empty">This is the oldest piece in the issue.</div>
       )}
       {nextPost ? (
-        <a href={`/${nextPost.slug}/`} class="post-nav-link">
-          <span class="post-nav-border">Liber sequens &rarr;</span>
+        <a href={`/${nextPost.slug}/`} class="post-nav-link post-nav-link--next">
+          <span class="post-nav-border">Newer piece →</span>
           <span class="post-nav-title">{nextPost.title}</span>
         </a>
       ) : (
-        <div class="post-nav-empty">The latest work in the volume.</div>
+        <div class="post-nav-empty">This is the newest piece — back to the <a class="ink-link" href="/">cover</a>.</div>
       )}
     </nav>
   </article>
-  <Marginalia />
 </BaseLayout>

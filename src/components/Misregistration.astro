@@ -1,0 +1,57 @@
+---
+// The footer dial. Every page is "printed" with its own small slip of the
+// drum (a seeded random offset); the dial scales that slip from 0 to 2×.
+---
+
+<div class="dial">
+  <h2>Misregistration</h2>
+  <label for="misreg">Drum offset — dial to zero for perfect register</label>
+  <input id="misreg" type="range" min="0" max="2" step="0.25" value="1" aria-describedby="misreg-out" />
+  <span class="dial-out" id="misreg-out" aria-live="polite">1× — as it came off the press</span>
+  <div><span class="dial-preview overprint" data-ink="Aa" aria-hidden="true">Aa</span></div>
+</div>
+
+<script>
+  const KEY = 'riso-misreg';
+  const root = document.documentElement;
+  const store = {
+    get(): string | null { try { return localStorage.getItem(KEY); } catch { return null; } },
+    set(v: string) { try { localStorage.setItem(KEY, v); } catch { /* private mode */ } },
+  };
+  const describe = (v: number) =>
+    v === 0 ? '0× — in perfect register' : v < 1 ? `${v}× — a careful operator` : v === 1 ? '1× — as it came off the press' : `${v}× — the drum is slipping`;
+
+  // Each copy slips a little differently: jitter the offset per page load.
+  function jitter() {
+    const seed = [...location.pathname].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const rand = (n: number) => (((seed * (n + 1) * 2654435761) >>> 0) % 1000) / 1000;
+    const angle = rand(1) * Math.PI * 2;
+    const dist = 1.8 + rand(2) * 1.4; // 1.8–3.2px
+    root.style.setProperty('--jx', `${(Math.cos(angle) * dist).toFixed(2)}px`);
+    root.style.setProperty('--jy', `${(Math.sin(angle) * dist).toFixed(2)}px`);
+  }
+
+  function apply(v: number) {
+    root.style.setProperty('--misreg', String(v));
+    root.classList.toggle('registered', v === 0);
+    const out = document.getElementById('misreg-out');
+    if (out) out.textContent = describe(v);
+  }
+
+  function init() {
+    jitter();
+    const input = document.getElementById('misreg') as HTMLInputElement | null;
+    const saved = Number(store.get() ?? '1');
+    const v = Number.isFinite(saved) ? Math.min(2, Math.max(0, saved)) : 1;
+    apply(v);
+    if (!input) return;
+    input.value = String(v);
+    input.addEventListener('input', () => {
+      const n = Number(input.value);
+      apply(n);
+      store.set(String(n));
+    });
+  }
+
+  init();
+</script>

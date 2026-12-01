@@ -66,6 +66,14 @@
       "status": "success",
       "timestamp": "2026-11-01T03:44:47.322663+00:00",
       "description": "Aldine Incunable (Venice 1499, Hypnerotomachia Poliphili) — The late-15th-century Venetian printed book as Aldus Manutius and Francesco Griffo made it: humanist roman type, wide proportioned margins, woodcut initials, rubricated red-and-black, and text set in goblet and funnel shapes. It is close to the ideal reading page, so long posts stay comfortable, and a dev blog set like a 1499 Venetian folio is a real surprise after six modernist months."
+    },
+    {
+      "month": "2026-12",
+      "trendId": "risograph-zine-diy-stencil-duplicator-print-culture",
+      "trendName": "Risograph Zine (DIY stencil-duplicator print culture) — The look of a self-published zine run off a Riso duplicator: two or three fluorescent soy inks laid down one drum at a time, multiply overprints, visible grain, slight misregistration, and staples. Riso has been the default press for indie print for a decade, and design writers in 2026 describe a swing back toward gritty, tactile, imperfect pages as a reaction to AI-smooth sameness. A blog that mixes Postgres internals with mountain trip reports suits a zine that collects 'issues'.",
+      "status": "success",
+      "timestamp": "2026-12-01T03:27:20.683997+00:00",
+      "description": "Risograph Zine (DIY stencil-duplicator print culture) — The look of a self-published zine run off a Riso duplicator: two or three fluorescent soy inks laid down one drum at a time, multiply overprints, visible grain, slight misregistration, and staples. Riso has been the default press for indie print for a decade, and design writers in 2026 describe a swing back toward gritty, tactile, imperfect pages as a reaction to AI-smooth sameness. A blog that mixes Postgres internals with mountain trip reports suits a zine that collects 'issues'."
     }
   ]
 }

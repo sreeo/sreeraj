@@ -1,51 +1,39 @@
 ---
-// The running head: section on the left, the printer's mark in the middle,
-// the work's title and its signature mark (a.i, a.ii …) on the right.
-import Device from './Device.astro';
-import Signatures from './Signatures.astro';
+// The staple spine: a blue tab down the left edge of the zine on desktop,
+// a plain top bar on small screens. One nav, reflowed by CSS.
+import { issueLabel } from '../utils/issue';
 
-interface Props {
-  section?: { label: string; href: string };
-  runningTitle?: string;
-}
-
-const { section, runningTitle = 'sreeraj.dev' } = Astro.props;
 const path = Astro.url.pathname;
-
+const { issue } = issueLabel();
 const LINKS = [
-  { href: '/', label: 'Home', latin: 'Tabula' },
-  { href: '/about/', label: 'About', latin: 'De auctore' },
-  { href: '/devops/', label: 'DevOps', latin: 'Liber primus' },
-  { href: '/postgres/', label: 'Postgres', latin: 'Liber secundus' },
-  { href: '/programming/', label: 'Programming', latin: 'Liber tertius' },
-  { href: '/treks/', label: 'Treks', latin: 'Itinera' },
-  { href: '/archive/', label: 'Archive', latin: 'Catalogus editionum' },
+  { href: '/', label: 'Cover' },
+  { href: '/about/', label: 'About' },
+  { href: '/devops/', label: 'DevOps' },
+  { href: '/treks/', label: 'Treks' },
+  { href: '/programming/', label: 'Programming' },
+  { href: '/postgres/', label: 'Postgres' },
+  { href: '/archive/', label: 'Archive' },
 ];
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
 
 <header class="nav-bar">
-  <div class="running-head">
-    <span class="rh-section sc">
-      {section ? <a href={section.href}>{section.label}</a> : <span>Tabula</span>}
-    </span>
-    <a href="/" class="nav-brand" aria-label="sreeraj.dev — home">
-      <Device letters={false} />
-      <span>Sreeraj</span>
-    </a>
-    <span class="rh-folio">
-      <span class="rh-title">{runningTitle}</span>
-      <span class="sig" id="sig" title="Signature mark — your place in the gathering">a.i</span>
-    </span>
-  </div>
+  <a href="/" class="nav-brand" aria-label={`sreeraj.dev — issue ${issue}, back to the cover`}>
+    <span class="brand-word">sreeraj.dev</span>
+    <span class="brand-issue">{issue.replace('/20', '/')}</span>
+  </a>
+  <nav class="site-nav" aria-label="Main" data-qa="site-nav">
+    <ul class="nav-list">
+      {LINKS.map((l, i) => (
+        <li class="nav-item">
+          <a href={l.href} class="nav-link" aria-current={isCurrent(l.href) ? 'page' : undefined}>
+            <span class="nav-no" aria-hidden="true">{String(i).padStart(2, '0')}</span>
+            <span class="nav-label">{l.label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <span class="spine-foot" aria-hidden="true">2 inks · 80gsm</span>
+  <span class="spine-staples" aria-hidden="true"><span class="staple"></span><span class="staple"></span></span>
 </header>
-<nav aria-label="Main" data-qa="site-nav">
-  <ul class="nav-links">
-    {LINKS.map((l) => (
-      <li>
-        <a href={l.href} class="nav-link" title={l.latin} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>
-      </li>
-    ))}
-  </ul>
-</nav>
-<Signatures />

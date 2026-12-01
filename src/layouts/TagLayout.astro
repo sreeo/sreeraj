@@ -1,79 +1,64 @@
 ---
-import { getCollection } from 'astro:content';
+// A section of the zine: rubber-stamped header, then the slips filed under it.
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
-import Device from '../components/Device.astro';
-import { roman } from '../utils/roman';
+import RisoPhoto from '../components/RisoPhoto.astro';
+import { getIssue, folioMap } from '../utils/issue';
 
 interface Props {
   title: string;
+  kicker: string;
   description?: string;
-  liber?: string;
-  rubric?: string;
   theme?: 'tech' | 'trek';
   posts: CollectionEntry<'blog'>[];
 }
 
-const { title, description, liber = 'Rubrica', rubric, theme = 'tech', posts } = Astro.props;
-
-// Global chapter numbers, so a work is cap. xvii wherever it is listed.
-const all = (await getCollection('blog')).sort((a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf());
-const numOf = (slug: string) => all.findIndex((p) => p.data.slug === slug) + 1;
-const count = posts.length;
-const NUMBER_WORDS = ['nulla', 'unus', 'duo', 'tres', 'quattuor', 'quinque', 'sex', 'septem', 'octo', 'novem', 'decem'];
-const countWord = NUMBER_WORDS[count] ?? roman(count);
+const { title, kicker, description, theme = 'tech', posts } = Astro.props;
+const folios = folioMap(await getIssue());
+const cover = posts.find((p) => p.data.featureImage);
 const years = posts.map((p) => p.data.pubDate.getUTCFullYear());
-const span = years.length ? `${roman(Math.min(...years))}${Math.min(...years) !== Math.max(...years) ? ' – ' + roman(Math.max(...years)) : ''}` : '';
+const span = years.length ? (Math.min(...years) === Math.max(...years) ? `${years[0]}` : `${Math.min(...years)}–${Math.max(...years)}`) : '';
+const minutes = posts.reduce((n, p) => n + p.data.readingTime, 0);
 ---
 
-<BaseLayout
-  title={`${title} — sreeraj.dev`}
-  description={description}
-  theme={theme}
-  section={{ label: rubric ?? title, href: Astro.url.pathname }}
-  runningTitle={liber}
->
-  <div class="folio">
-    <header class="page-head">
-      <span class="liber sc">{liber}</span>
-      <h1 class="page-title">{title}</h1>
-      {description && (
-        <div data-initial>
-          <p class="page-description">{description}</p>
-        </div>
-      )}
-      <span class="fleuron" aria-hidden="true">❧</span>
-    </header>
-
-    <aside class="marg head-note" aria-label="Contents of this book">
-      <Device class="device" letters={false} />
-      <strong>{count}</strong>
-      Continentur tractatus {countWord} — {count === 1 ? 'one work' : `${count} works`} herein{span && `, printed ${span}`}.
-    </aside>
-
-    {count > 0 ? (
-      <ol class="register wide" data-qa="post-list">
-        {posts.map((post) => (
-          <li>
-            <PostCard
-              variant="register"
-              title={post.data.title}
-              slug={post.data.slug}
-              description={post.data.description}
-              pubDate={post.data.pubDate}
-              tags={post.data.tags}
-              readingTime={post.data.readingTime}
-              featureImage={post.data.featureImage}
-              num={numOf(post.data.slug)}
-            />
-          </li>
-        ))}
-      </ol>
-    ) : (
-      <p class="empty-note" data-qa="post-list">Nothing has yet been printed under this rubric.</p>
+<BaseLayout title={`${title} — sreeraj.dev`} description={description} theme={theme}>
+  <header class:list={['page-head', !cover && 'page-head--plain']}>
+    <div class="page-head-text">
+      <span class="kicker">{kicker}</span>
+      <div>
+        <h1 class="page-title page-title--stamp overprint" data-ink={title}>{title}</h1>
+      </div>
+      {description && <p class="page-description">{description}</p>}
+      <p class="page-count">
+        <span><b>{posts.length}</b> {posts.length === 1 ? 'piece' : 'pieces'}</span>
+        {span && <span>printed <b>{span}</b></span>}
+        <span><b>{minutes}</b> min of reading</span>
+      </p>
+    </div>
+    {cover && (
+      <div class="page-head-photo">
+        <span class="tape" aria-hidden="true"></span>
+        <RisoPhoto src={cover.data.featureImage} eager width={800} height={1000} />
+      </div>
     )}
+  </header>
 
-    <p class="catchword">Finis libri.</p>
-  </div>
+  <div class="ink-band" aria-hidden="true"></div>
+
+  <section class="spread" aria-label={`Pieces filed under ${title}`}>
+    <div class="spread-inner">
+      {posts.length > 0 ? (
+        <ol class="collage" data-qa="post-list">
+          {posts.map((p, i) => (
+            <li>
+              <PostCard post={p} index={i} folio={folios.get(p.data.slug) ?? '00'} variant={p.data.featureImage && i % 3 === 0 ? 'photo' : 'text'} heading="h2" />
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p data-qa="post-list">Nothing has been filed here yet.</p>
+      )}
+    </div>
+  </section>
 </BaseLayout>

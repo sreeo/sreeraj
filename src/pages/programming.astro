@@ -1,7 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import TagLayout from '../layouts/TagLayout.astro';
+import { SECTIONS } from '../utils/sections';
 
+const section = SECTIONS.find((s) => s.name === 'programming')!;
 const posts = (await getCollection('blog'))
   .filter((p) => p.data.tags.includes('programming'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
@@ -9,9 +11,8 @@ const posts = (await getCollection('blog'))
 
 <TagLayout
   title="Programming"
-  liber="Liber tertius"
-  rubric="Programmata"
-  description="Workflows, tooling and code — how the work actually gets done."
+  kicker={`Section ${section.no} of 04`}
+  description={section.blurb}
   theme="tech"
   posts={posts}
 />

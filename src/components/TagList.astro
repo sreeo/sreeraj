@@ -1,15 +1,13 @@
 ---
 interface Props {
   tags: string[];
+  label?: string;
 }
-
-const { tags } = Astro.props;
+const { tags, label = 'Tags' } = Astro.props;
 ---
 
-<ul class="tag-list" aria-label="Tags" data-qa="tag-list">
+<ul class="tag-list" data-qa="tag-list" aria-label={label}>
   {tags.map((tag) => (
-    <li>
-      <a href={`/tags/${tag}/`} class="tag-pill">{tag}</a>
-    </li>
+    <li><a class="tag-pill" href={`/tags/${tag}/`}>{tag}</a></li>
   ))}
 </ul>

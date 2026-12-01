@@ -1,30 +1,28 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import PostLayout from '../layouts/PostLayout.astro';
 import { getThemeForTags } from '../utils/theme';
+import { getIssue, folioOf } from '../utils/issue';
 
 export async function getStaticPaths() {
-  const posts = (await getCollection('blog'))
-    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  const posts = await getIssue();
   return posts.map((post, i) => ({
     params: { slug: post.data.slug },
     props: {
       post,
-      num: posts.length - i,
+      folio: folioOf(i),
       prevPost: i < posts.length - 1 ? { slug: posts[i + 1].data.slug, title: posts[i + 1].data.title } : null,
       nextPost: i > 0 ? { slug: posts[i - 1].data.slug, title: posts[i - 1].data.title } : null,
     },
   }));
 }
 
-const { post, num, prevPost, nextPost } = Astro.props;
+const { post, folio, prevPost, nextPost } = Astro.props;
 const { Content } = await render(post);
-const theme = getThemeForTags(post.data.tags);
 ---
 
 <PostLayout
   title={post.data.title}
-  slug={post.data.slug}
   description={post.data.description}
   pubDate={post.data.pubDate}
   updatedDate={post.data.updatedDate}
@@ -32,8 +30,8 @@ const theme = getThemeForTags(post.data.tags);
   tags={post.data.tags}
   author={post.data.author}
   readingTime={post.data.readingTime}
-  theme={theme}
-  num={num}
+  theme={getThemeForTags(post.data.tags)}
+  folio={folio}
   prevPost={prevPost}
   nextPost={nextPost}
   trekStats={post.data.trekStats}

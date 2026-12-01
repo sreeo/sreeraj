@@ -1,0 +1,34 @@
+---
+// The drums. Each filter turns a photo into one ink: luminance mapped from
+// solid ink (shadows) to bare stock (highlights). Defined once per page.
+const tone = (r: string, g: string, b: string) => ({ r, g, b });
+const FILTERS = {
+  'riso-blue': tone('0.196 0.957', '0.333 0.941', '0.643 0.902'),
+  'riso-pink': tone('1 1 1 1', '0.282 0.32 0.9 1', '0.69 0.71 0.96 1'),
+  'riso-yellow': tone('1 1 1', '0.91 0.93 1', '0 0.1 1'),
+  'riso-trek': tone('0.196 0.25 0.98 0.957', '0.333 0.55 0.92 0.941', '0.643 0.4 0.45 0.902'),
+  'riso-blue-dark': tone('0.1 0.58', '0.1 0.67', '0.1 0.91'),
+  'riso-pink-dark': tone('0 0.87', '0 0.25', '0 0.6'),
+  'riso-yellow-dark': tone('0 0.87', '0 0.78', '0 0'),
+};
+---
+
+<svg class="ink-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    {Object.entries(FILTERS).map(([id, t]) => (
+      <filter id={id} color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncR type="linear" slope="1.3" intercept="-0.12" />
+          <feFuncG type="linear" slope="1.3" intercept="-0.12" />
+          <feFuncB type="linear" slope="1.3" intercept="-0.12" />
+        </feComponentTransfer>
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues={t.r} />
+          <feFuncG type="table" tableValues={t.g} />
+          <feFuncB type="table" tableValues={t.b} />
+        </feComponentTransfer>
+      </filter>
+    ))}
+  </defs>
+</svg>

@@ -1,9 +1,9 @@
-// The four books (libri) of the volume, plus the miscellany at the back.
+// The four sections of the zine. Every piece files under the first section its
+// tags match; anything else lands in the miscellany at the back.
 export interface Section {
   name: string;
   label: string;
-  rubric: string;
-  liber: string;
+  no: string;
   href: string;
   match: string[];
   blurb: string;
@@ -13,17 +13,15 @@ export const SECTIONS: Section[] = [
   {
     name: 'devops',
     label: 'DevOps',
-    rubric: 'DevOps',
-    liber: 'Liber primus',
+    no: '01',
     href: '/devops/',
     match: ['devops'],
-    blurb: 'Kubernetes, pipelines, reverse proxies and the machinery that keeps production standing.',
+    blurb: 'Kubernetes plumbing, ingress, pipelines and the machinery that keeps production upright.',
   },
   {
     name: 'postgres',
     label: 'Postgres',
-    rubric: 'Postgres',
-    liber: 'Liber secundus',
+    no: '02',
     href: '/postgres/',
     match: ['postgres'],
     blurb: 'Indexes, identifiers and benchmarks, measured from inside the database.',
@@ -31,8 +29,7 @@ export const SECTIONS: Section[] = [
   {
     name: 'programming',
     label: 'Programming',
-    rubric: 'Programmata',
-    liber: 'Liber tertius',
+    no: '03',
     href: '/programming/',
     match: ['programming'],
     blurb: 'Workflows, tooling and code — how the work actually gets done.',
@@ -40,28 +37,22 @@ export const SECTIONS: Section[] = [
   {
     name: 'treks',
     label: 'Treks',
-    rubric: 'Itinera',
-    liber: 'Liber quartus',
+    no: '04',
     href: '/treks/',
     match: ['treks', 'trek'],
-    blurb: 'Himalayan passes and summits — itineraries, altitudes, and the days the weather won.',
+    blurb: 'Himalayan passes and summits: trail notes, altitudes and the days the weather won.',
   },
 ];
 
-export const VARIA: Section = {
-  name: 'varia',
-  label: 'Miscellany',
-  rubric: 'Varia',
-  liber: 'Appendix',
-  href: '/tags/',
-  match: [],
-  blurb: 'Django, Java, PDFs and soldering irons — notes that belong to no single book.',
-};
+const GENERIC = new Set(['tech', 'shorts']);
 
 export function sectionFor(tags: string[]): Section | undefined {
   return SECTIONS.find((s) => s.match.some((m) => tags.includes(m)));
 }
 
-export function isTrek(tags: string[]): boolean {
-  return tags.some((t) => t === 'treks' || t === 'trek');
+/** The word stamped on a slip: its section, or its most specific tag. */
+export function stampFor(tags: string[]): string {
+  const s = sectionFor(tags);
+  if (s) return s.label;
+  return tags.find((t) => !GENERIC.has(t)) ?? 'Misc';
 }

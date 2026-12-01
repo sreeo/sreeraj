@@ -1,54 +1,55 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Device from '../../components/Device.astro';
 import registryData from '../../../public/archive/registry.json';
-import { roman } from '../../utils/roman';
+import { issueLabel } from '../../utils/issue';
 
 const archives = registryData.archives || [];
+const { issue } = issueLabel();
 const fmt = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const yearOf = (month: string) => roman(Number(month.slice(0, 4)));
+  new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const issueOf = (month: string) => `${month.slice(5, 7)}/${month.slice(0, 4)}`;
+const TILT = ['-1.2deg', '0.8deg', '-0.5deg', '1.4deg', '-1deg', '0.4deg'];
 ---
 
-<BaseLayout
-  title="Archive — sreeraj.dev"
-  description="Catalogus editionum: every past monthly edition of sreeraj.dev, preserved as it was printed."
-  section={{ label: 'Catalogus', href: '/archive/' }}
-  runningTitle="Catalogus editionum"
->
-  <div class="folio">
-    <header class="page-head">
-      <span class="liber sc">Bibliotheca</span>
-      <h1 class="page-title">Catalogus editionum</h1>
+<BaseLayout title="Back issues — sreeraj.dev" description="The back-issues shelf: every past monthly edition of sreeraj.dev, kept exactly as it was printed.">
+  <header class="page-head page-head--plain">
+    <div class="page-head-text">
+      <span class="kicker">The back-issues shelf</span>
+      <div><h1 class="page-title page-title--stamp overprint" data-ink="Back issues">Back issues</h1></div>
       <p class="page-description">
-        This book is reset in a new manner every month. The earlier editions
-        are kept here as a bibliographer would describe them — each preserved
-        exactly as it left the press.
+        This zine is reprinted in a new style every month. Old issues stay on the shelf
+        exactly as they left the press — pull one down and leaf through it.
       </p>
-      <span class="fleuron" aria-hidden="true">❧</span>
-    </header>
+      <p class="page-count"><span><b>{archives.length}</b> back issues</span><span>+ <b>1</b> on the counter</span></p>
+    </div>
+  </header>
 
-    <aside class="marg head-note" aria-label="About the catalogue">
-      <Device class="device" letters={false} />
-      <strong>{archives.length}</strong>
-      editiones priores. The present edition, after Aldus (Venetiis, 1499), joins them when the next is printed.
-    </aside>
+  <div class="ink-band" aria-hidden="true"></div>
 
-    <ol class="catalogus git-log-timeline">
-      {archives.map((e) => (
+  <section class="spread" aria-label="Back issues">
+    <div class="spread-inner">
+      <ol class="git-log-timeline">
         <li class="gl-entry">
-          <a href={`/archive/${e.month}/`} class="edition" style={`--swatch:${e.primaryColor}`}>
-            <span class="gl-hash">{e.month}</span>
-            <span class="gl-tag">{e.trend}.</span>
-            {' '}[sreeraj.dev: the officina of Sreeraj, {yearOf(e.month)}].
-            <span class="gl-msg">{e.description}</span>
-            <span class="gl-date sc">
-              Printed {fmt(e.deployedAt)} · ink <span class="swatch" aria-hidden="true"></span>{e.primaryColor} ·
-              <span class="inspice">inspice editionem &rarr;</span>
-            </span>
+          <a href="/" class="back-issue back-issue--current" style="--r:-1deg">
+            <span class="staple" aria-hidden="true"></span><span class="staple" aria-hidden="true"></span>
+            <span class="gl-hash">Issue <b>{issue.slice(0, 2)}/{issue.slice(5)}</b></span>
+            <span class="gl-tag">Risograph Zine</span>
+            <span class="gl-msg">This issue: two fluoro soy inks, misregistered, stapled. On the counter now.</span>
+            <span class="gl-date"><span>Current</span><span>Read →</span></span>
           </a>
         </li>
-      ))}
-    </ol>
-  </div>
+        {archives.map((e, i) => (
+          <li class="gl-entry">
+            <a href={`/archive/${e.month}/`} class="back-issue" style={`--c:${e.primaryColor};--r:${TILT[i % TILT.length]}`}>
+              <span class="staple" aria-hidden="true"></span><span class="staple" aria-hidden="true"></span>
+              <span class="gl-hash">Issue <b>{issueOf(e.month).replace('/20', '/')}</b></span>
+              <span class="gl-tag">{e.trend}</span>
+              <span class="gl-msg">{e.description}</span>
+              <span class="gl-date"><span>{fmt(e.deployedAt)}</span><span>Open →</span></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
 </BaseLayout>

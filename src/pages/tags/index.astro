@@ -1,62 +1,41 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Device from '../../components/Device.astro';
-import { romanLower } from '../../utils/roman';
 
 const posts = await getCollection('blog');
-const tagCounts = new Map<string, number>();
-for (const post of posts) {
-  for (const tag of post.data.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-}
-const tags = [...tagCounts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-const letters = new Map<string, Array<[string, number]>>();
-for (const t of tags) {
-  const L = t[0][0].toUpperCase();
-  letters.set(L, [...(letters.get(L) ?? []), t]);
-}
+const counts = new Map<string, number>();
+for (const p of posts) for (const t of p.data.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const TILT = [-2, 1.5, -0.8, 2.2, -1.6, 0.6, 1.1, -2.4];
+const size = (n: number) => (n >= 5 ? 'drawer-stamp--big' : n >= 3 ? 'drawer-stamp--mid' : '');
 ---
 
-<BaseLayout
-  title="Index rerum — sreeraj.dev"
-  description="Every rubric on sreeraj.dev, in alphabetical order."
-  section={{ label: 'Index rerum', href: '/tags/' }}
-  runningTitle="Index rerum"
->
-  <div class="folio">
-    <header class="page-head">
-      <span class="liber sc">Index rerum</span>
-      <h1 class="page-title">Index</h1>
+<BaseLayout title="Tags — sreeraj.dev" description="Every tag stamped on a piece of sreeraj.dev, the most-used first.">
+  <header class="page-head page-head--plain">
+    <div class="page-head-text">
+      <span class="kicker">The stamp drawer</span>
+      <div><h1 class="page-title page-title--stamp overprint" data-ink="Tags">Tags</h1></div>
       <p class="page-description">
-        Of the matters treated in this volume, in the order of the alphabet,
-        with the number of works that touch upon each.
+        Every rubber stamp on the editor's desk, the most worn first. The number is how
+        many pieces carry it.
       </p>
-      <span class="fleuron" aria-hidden="true">❧</span>
-    </header>
-
-    <aside class="marg head-note" aria-label="Summary">
-      <Device class="device" letters={false} />
-      <strong>{tags.length}</strong>
-      rubricae across {posts.length} works; the numbers are given in Roman.
-    </aside>
-
-    <div class="index-rerum">
-      {[...letters.entries()].map(([L, list]) => (
-        <section class="index-letter" aria-label={`Letter ${L}`}>
-          <h2>{L}</h2>
-          <ul>
-            {list.map(([tag, count]) => (
-              <li>
-                <a href={`/tags/${tag}/`}>
-                  <span class="il-name">{tag}</span>
-                  <span class="tl-leader" aria-hidden="true"></span>
-                  <span class="il-count">{romanLower(count)}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      <p class="page-count"><span><b>{tags.length}</b> stamps</span><span><b>{posts.length}</b> pieces</span></p>
     </div>
-  </div>
+  </header>
+
+  <div class="ink-band" aria-hidden="true"></div>
+
+  <section class="spread" aria-label="All tags">
+    <div class="spread-inner">
+      <ul class="stamp-drawer">
+        {tags.map(([tag, n], i) => (
+          <li>
+            <a class:list={['drawer-stamp', size(n)]} href={`/tags/${tag}/`} style={`--r:${TILT[i % TILT.length]}deg`}>
+              {tag} <span class="ds-n">×{n}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 </BaseLayout>
