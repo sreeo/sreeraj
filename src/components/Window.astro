@@ -1,0 +1,16 @@
+---
+// Aqua window chrome: brushed title bar with decorative traffic lights.
+// Double-clicking the title bar "window-shades" the body (see BaseLayout).
+import Icon from './Icon.astro';
+interface Props { title: string; icon?: string; class?: string; as?: 'div' | 'article' | 'section'; id?: string; labelledby?: string }
+const { title, icon, class: cls = '', as: Tag = 'div', id, labelledby } = Astro.props;
+---
+<Tag class:list={['window', cls]} id={id} aria-labelledby={labelledby}>
+  <div class="titlebar" data-shade title="Double-click to collapse">
+    <span class="lights" aria-hidden="true"><span class="light light--close"></span><span class="light light--min"></span><span class="light light--zoom"></span></span>
+    <div class="titlebar-title">{icon && <Icon name={icon} />}<span>{title}</span></div>
+    <div class="titlebar-end"><slot name="titlebar-end" /></div>
+  </div>
+  <slot name="sheet" />
+  <div class="window-body"><div><slot /></div></div>
+</Tag>

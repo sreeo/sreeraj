@@ -1,36 +1,40 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import RisoPhoto from '../components/RisoPhoto.astro';
+import Window from '../components/Window.astro';
+import Icon from '../components/Icon.astro';
+import { getPosts, SECTIONS } from '../utils/posts';
 
 const pages = await getCollection('pages');
 const about = pages.find((p) => p.data.slug === 'about');
 if (!about) throw new Error('about page missing from pages collection');
 const { Content } = await render(about);
+const posts = await getPosts();
 ---
-
-<BaseLayout title="About — sreeraj.dev" description="Who makes this zine: Sreeraj, backend engineer and trekker.">
-  <header class="page-head page-head--plain">
-    <div class="page-head-text">
-      <span class="kicker">Masthead · staff of one</span>
-      <h1 class="page-title overprint" data-ink="The editor">The editor</h1>
-      <p class="page-description">
-        Backend engineer, keeper of infrastructure, walker of high passes — and the only
-        person who works at this zine.
-      </p>
+<BaseLayout title="About — sreeraj.dev" description="About Sreeraj: backend and infrastructure engineer, trekker, occasional open-source contributor.">
+  <Window title="About Sreeraj — Info" icon="dock-about" class="doc-window" as="article" labelledby="about-title">
+    <nav class="pathbar" aria-label="Breadcrumb">
+      <a href="/">sreeraj.dev</a><Icon name="i-chev" class="chev" /><span aria-current="page">About</span>
+    </nav>
+    <div class="page">
+      <header class="profile">
+        {about.data.featureImage && (
+          <figure class="profile-shot"><img src={about.data.featureImage} alt="Sreeraj's dog, looking at the camera" width="480" height="480" /></figure>
+        )}
+        <div>
+          <p class="profile-kind">Engineer · Trekker</p>
+          <h1 class="post-header-title" id="about-title">{about.data.title}</h1>
+          <dl class="info-meta profile-meta">
+            <dt>Works at</dt><dd>Medley Learning</dd>
+            <dt>Writes about</dt><dd>{SECTIONS.map((s) => s.label).join(', ')}</dd>
+            <dt>Documents</dt><dd>{posts.length} posts since {posts.at(-1)!.data.pubDate.getUTCFullYear()}</dd>
+          </dl>
+        </div>
+      </header>
+      <div class="prose">
+        <Content />
+      </div>
+      <p class="profile-actions"><a class="gel-btn is-default" href="/contact/">Say hello</a><a class="aqua-btn" href="/">Browse posts</a></p>
     </div>
-  </header>
-
-  <div class="editor-page">
-    <div class="prose">
-      <Content />
-    </div>
-    {about.data.featureImage && (
-      <figure class="editor-photo">
-        <span class="tape tape--pink" aria-hidden="true"></span>
-        <RisoPhoto src={about.data.featureImage} alt="Sreeraj's dog, looking straight at the camera" eager width={800} height={1000} />
-        <figcaption>Fig. — head of security. Approves nothing until fed.</figcaption>
-      </figure>
-    )}
-  </div>
+  </Window>
 </BaseLayout>

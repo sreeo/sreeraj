@@ -8,22 +8,10 @@ export async function getStaticPaths() {
   const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
   return tags.map((tag) => ({
     params: { tag },
-    props: {
-      posts: posts
-        .filter((p) => p.data.tags.includes(tag))
-        .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
-      tag,
-    },
+    props: { posts: posts.filter((p) => p.data.tags.includes(tag)), tag },
   }));
 }
 
 const { posts, tag } = Astro.props;
 ---
-
-<TagLayout
-  title={tag}
-  kicker="Stamped · from the tag drawer"
-  description={`Every piece in the zine stamped “${tag}”, newest on top.`}
-  theme={getThemeForTags([tag])}
-  posts={posts}
-/>
+<TagLayout title={tag} posts={posts} kicker="Tag" theme={getThemeForTags([tag])} />

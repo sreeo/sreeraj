@@ -1,13 +1,10 @@
 ---
-interface Props {
-  tags: string[];
-  label?: string;
-}
+import { tagHref } from '../utils/posts';
+interface Props { tags: string[]; label?: string }
 const { tags, label = 'Tags' } = Astro.props;
 ---
-
-<ul class="tag-list" data-qa="tag-list" aria-label={label}>
-  {tags.map((tag) => (
-    <li><a class="tag-pill" href={`/tags/${tag}/`}>{tag}</a></li>
-  ))}
-</ul>
+{tags.length > 0 && (
+  <ul class="tag-list" data-qa="tag-list" aria-label={label}>
+    {tags.map((t) => <li><a class="tag-pill" href={tagHref(t)}>{t}</a></li>)}
+  </ul>
+)}

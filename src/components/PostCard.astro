@@ -1,51 +1,54 @@
 ---
-// A cut-and-pasted slip: tape strip, folio, rubber-stamped section, and —
-// for pieces with a photo — a two-ink halftone. Text-only slips print their
-// folio as a big two-ink numeral instead.
-import type { CollectionEntry } from 'astro:content';
+// One post, drawn as a Finder item. `row` is a column-view row (home);
+// `list` is a list-view row with Name / Date / Kind / Time columns.
+import Icon from './Icon.astro';
 import FormattedDate from './FormattedDate.astro';
-import RisoPhoto from './RisoPhoto.astro';
-import { stampFor } from '../utils/sections';
+import { type Post, kindOf, KIND_LABEL, sectionFor, fmtDate, trim } from '../utils/posts';
 import { getThemeForTags } from '../utils/theme';
-import { tiltOf, trim } from '../utils/issue';
 
-interface Props {
-  post: CollectionEntry<'blog'>;
-  index: number;
-  folio: string;
-  variant?: 'photo' | 'text' | 'lead';
-  heading?: 'h2' | 'h3';
-}
-
-const { post, index, folio, variant = 'text', heading = 'h3' } = Astro.props;
-const { title, slug, description, pubDate, tags, readingTime, featureImage } = post.data;
+interface Props { post: Post; variant?: 'row' | 'list'; selected?: boolean }
+const { post, variant = 'list', selected = false } = Astro.props;
+const { title, slug, pubDate, readingTime, tags, description, featureImage } = post.data;
+const kind = kindOf(tags);
+const href = `/${slug}/`;
+const section = sectionFor(tags);
 const theme = getThemeForTags(tags);
-const H = heading;
-const tapes = ['', 'tape--pink', 'tape--blue', 'tape--left', 'tape--right tape--pink', 'tape--left tape--blue'];
-const tape = tapes[index % tapes.length];
-const showPhoto = variant !== 'text' && featureImage;
 ---
-
-<article
-  class:list={['post-card', `post-card--${showPhoto ? variant : 'text'}`]}
-  data-qa="post-card"
-  data-theme={theme}
-  style={`--r:${tiltOf(index)}`}
->
-  <span class:list={['tape', tape]} aria-hidden="true"></span>
-  {showPhoto && <RisoPhoto class="post-card-photo" src={featureImage} eager={variant === 'lead'} />}
-  <div class="slip-body">
-    {!showPhoto && <p class="slip-numeral overprint" data-ink={folio} aria-hidden="true">{folio}</p>}
-    <p class="post-card-meta">
-      <span class="folio">pp. {folio}</span>
-      <FormattedDate date={pubDate} />
-      <span class="stamp">{stampFor(tags)}</span>
-    </p>
-    <H class="post-card-title"><a href={`/${slug}/`}>{title}</a></H>
-    {description && <p class="post-card-description">{trim(description, 180)}</p>}
-    <p class="post-card-foot">
-      <span>{readingTime} min read</span>
-      <span class="go" aria-hidden="true">Turn to pp. {folio} →</span>
-    </p>
-  </div>
-</article>
+{variant === 'row' ? (
+  <li class="post-card" data-qa="post-card" data-theme={theme} data-tags={tags.join('|')} data-title={title.toLowerCase()}>
+    <a
+      class:list={['row-card', { 'is-selected': selected }]}
+      href={href}
+      aria-current={selected ? 'true' : undefined}
+      data-row
+      data-t={title}
+      data-d={fmtDate(pubDate, 'long')}
+      data-r={`${readingTime} min read`}
+      data-x={trim(description || '', 220)}
+      data-i={featureImage}
+      data-k={kind}
+      data-kl={KIND_LABEL[kind]}
+      data-tg={tags.join(', ')}
+    >
+      <Icon name={`doc-${kind}`} class="doc-icon" />
+      <span>
+        <span class="post-card-title">{title}</span>
+        <span class="post-card-meta"><FormattedDate date={pubDate} /> · {readingTime} min</span>
+      </span>
+      <Icon name="i-chev" class="chev" />
+    </a>
+  </li>
+) : (
+  <li class="post-card" data-qa="post-card" data-theme={theme}>
+    <a class="list-card" href={href}>
+      <span class="lc-name">
+        <Icon name={`doc-${kind}`} class="doc-icon" />
+        <span class="post-card-title">{title}{post.data.featured && <span class="badge-new">Featured</span>}</span>
+        <span class="post-card-description">{description || KIND_LABEL[kind]}</span>
+      </span>
+      <span class="lc-cell post-card-meta"><FormattedDate date={pubDate} /></span>
+      <span class="lc-cell lc-kind">{section?.label ?? (tags[0] ?? 'Document')}</span>
+      <span class="lc-cell lc-time">{readingTime} min</span>
+    </a>
+  </li>
+)}

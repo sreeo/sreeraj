@@ -1,41 +1,42 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-
-const posts = await getCollection('blog');
-const counts = new Map<string, number>();
-for (const p of posts) for (const t of p.data.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
-const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-const TILT = [-2, 1.5, -0.8, 2.2, -1.6, 0.6, 1.1, -2.4];
-const size = (n: number) => (n >= 5 ? 'drawer-stamp--big' : n >= 3 ? 'drawer-stamp--mid' : '');
+import Window from '../../components/Window.astro';
+import FinderSidebar from '../../components/FinderSidebar.astro';
+import Icon from '../../components/Icon.astro';
+import { getPosts, tagCounts, tagHref } from '../../utils/posts';
+const posts = await getPosts();
+const tags = tagCounts(posts);
 ---
-
-<BaseLayout title="Tags — sreeraj.dev" description="Every tag stamped on a piece of sreeraj.dev, the most-used first.">
-  <header class="page-head page-head--plain">
-    <div class="page-head-text">
-      <span class="kicker">The stamp drawer</span>
-      <div><h1 class="page-title page-title--stamp overprint" data-ink="Tags">Tags</h1></div>
-      <p class="page-description">
-        Every rubber stamp on the editor's desk, the most worn first. The number is how
-        many pieces carry it.
-      </p>
-      <p class="page-count"><span><b>{tags.length}</b> stamps</span><span><b>{posts.length}</b> pieces</span></p>
+<BaseLayout title="Tags — sreeraj.dev" description="Every tag on sreeraj.dev as a folder.">
+  <Window title="Tags" icon="folder" class="listwin">
+    <div class="toolbar">
+      <a class="aqua-btn aqua-btn--icon" href="/" aria-label="Back to all posts"><Icon name="i-back" /></a>
+      <nav class="segmented" aria-label="View">
+        <a href="/">Columns</a>
+        <a href="/tags/" aria-current="page">Icons</a>
+        <a href="/devops/">List</a>
+      </nav>
+      <span class="toolbar-spacer"></span>
     </div>
-  </header>
-
-  <div class="ink-band" aria-hidden="true"></div>
-
-  <section class="spread" aria-label="All tags">
-    <div class="spread-inner">
-      <ul class="stamp-drawer">
-        {tags.map(([tag, n], i) => (
-          <li>
-            <a class:list={['drawer-stamp', size(n)]} href={`/tags/${tag}/`} style={`--r:${TILT[i % TILT.length]}deg`}>
-              {tag} <span class="ds-n">×{n}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+    <div class="listwin-body">
+      <FinderSidebar />
+      <div class="list-main">
+        <header class="list-head">
+          <Icon name="folder" class="folder-icon" />
+          <h1 class="page-title">All Tags</h1>
+          <p class="page-description">{tags.length} folders, one for every tag. Open one to see its documents.</p>
+        </header>
+        <ul class="icon-grid">
+          {tags.map(([t, n]) => (
+            <li class="icon-item"><a href={tagHref(t)}>
+              <Icon name="folder" class="folder-icon" />
+              <span class="icon-label">{t}</span>
+              <span class="icon-count">{n} {n === 1 ? 'item' : 'items'}</span>
+            </a></li>
+          ))}
+        </ul>
+      </div>
     </div>
-  </section>
+    <div class="statusbar"><span><strong>{tags.length} items</strong></span><span>{posts.length} documents in total</span></div>
+  </Window>
 </BaseLayout>

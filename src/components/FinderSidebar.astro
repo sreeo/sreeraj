@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+import { SECTIONS } from '../utils/posts';
+const path = Astro.url.pathname;
+const cur = (h: string) => (path === h || (h !== '/' && path.startsWith(h) && h !== '/tags/') || (h === '/tags/' && path === '/tags/') ? 'page' : undefined);
+---
+<aside class="sidebar" aria-label="Places">
+  <h2>Places</h2>
+  <ul>
+    <li><a href="/" aria-current={cur('/')}><Icon name="brand-drop" />sreeraj.dev</a></li>
+    <li><a href="/tags/" aria-current={cur('/tags/')}><Icon name="folder" />All Tags</a></li>
+    <li><a href="/archive/" aria-current={cur('/archive/')}><Icon name="dock-archive" />Archive</a></li>
+  </ul>
+  <h2>Sections</h2>
+  <ul>
+    {SECTIONS.map((s) => <li><a href={s.href} aria-current={cur(s.href)}><Icon name={`doc-${s.name}`} />{s.label}</a></li>)}
+  </ul>
+  <h2>Info</h2>
+  <ul>
+    <li><a href="/about/" aria-current={cur('/about/')}><Icon name="dock-about" />About</a></li>
+    <li><a href="/contact/" aria-current={cur('/contact/')}><Icon name="dock-contact" />Contact</a></li>
+  </ul>
+</aside>

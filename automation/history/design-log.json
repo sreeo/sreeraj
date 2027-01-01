@@ -74,6 +74,14 @@
       "status": "success",
       "timestamp": "2026-12-01T03:27:20.683997+00:00",
       "description": "Risograph Zine (DIY stencil-duplicator print culture) — The look of a self-published zine run off a Riso duplicator: two or three fluorescent soy inks laid down one drum at a time, multiply overprints, visible grain, slight misregistration, and staples. Riso has been the default press for indie print for a decade, and design writers in 2026 describe a swing back toward gritty, tactile, imperfect pages as a reaction to AI-smooth sameness. A blog that mixes Postgres internals with mountain trip reports suits a zine that collects 'issues'."
+    },
+    {
+      "month": "2027-01",
+      "trendId": "aqua-frutiger-aero-mac-os-x-gel-ui-and-web-2-0-gloss-2000-2008",
+      "trendName": "Aqua / Frutiger Aero (Mac OS X gel UI and Web 2.0 gloss, 2000–2008) — This is the glossy, translucent, skeuomorphic interface era: Aqua's gel buttons and pinstripes, Vista-era glass, and Frutiger Aero's sky-and-bubble optimism. It is having a documented 2026 revival in galleries of live Y2K and gloss sites. It is the polar opposite of every flat, duotone edition so far, a real surprise, and a techie in-joke that suits a DevOps blog. The structure borrows the OS X Finder column browser, so the look is also a navigation idea.",
+      "status": "success",
+      "timestamp": "2027-01-01T03:37:47.672209+00:00",
+      "description": "Aqua / Frutiger Aero (Mac OS X gel UI and Web 2.0 gloss, 2000–2008) — This is the glossy, translucent, skeuomorphic interface era: Aqua's gel buttons and pinstripes, Vista-era glass, and Frutiger Aero's sky-and-bubble optimism. It is having a documented 2026 revival in galleries of live Y2K and gloss sites. It is the polar opposite of every flat, duotone edition so far, a real surprise, and a techie in-joke that suits a DevOps blog. The structure borrows the OS X Finder column browser, so the look is also a navigation idea."
     }
   ]
 }

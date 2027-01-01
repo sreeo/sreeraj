@@ -1,0 +1,68 @@
+---
+// Generative Frutiger Aero sky: soft bokeh discs and slowly rising soap bubbles
+// with specular highlights. Seeded by the date, paused off-screen, static under
+// reduced motion, started only once the browser is idle.
+---
+<canvas class="bubble-sky" data-bubbles aria-hidden="true"></canvas>
+<script>
+  const cv = document.querySelector<HTMLCanvasElement>('[data-bubbles]');
+  const start = () => {
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    let seed = Number(new Date().toISOString().slice(0, 10).replace(/-/g, ''));
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    let w = 0, h = 0, dpr = 1;
+    type B = { x: number; y: number; r: number; v: number; p: number; bokeh: boolean; hue: number };
+    let items: B[] = [];
+    const size = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      w = innerWidth; h = innerHeight;
+      cv.width = w * dpr; cv.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(34, (w * h) / 42000));
+      items = Array.from({ length: n }, (_, i) => ({
+        x: rnd() * w, y: rnd() * h, p: rnd() * 6.28, hue: rnd() < 0.3 ? 95 : 205,
+        bokeh: i % 3 === 0, r: i % 3 === 0 ? 40 + rnd() * 90 : 6 + rnd() * 22, v: 0.12 + rnd() * 0.35,
+      }));
+    };
+    const draw = (t: number) => {
+      ctx.clearRect(0, 0, w, h);
+      for (const b of items) {
+        const x = b.x + Math.sin(t / 4000 + b.p) * (b.bokeh ? 18 : 10);
+        if (b.bokeh) {
+          const g = ctx.createRadialGradient(x, b.y, 0, x, b.y, b.r);
+          g.addColorStop(0, `hsla(${b.hue}, 90%, ${dark ? 60 : 96}%, ${dark ? 0.1 : 0.42})`);
+          g.addColorStop(0.7, `hsla(${b.hue}, 90%, ${dark ? 55 : 92}%, ${dark ? 0.05 : 0.18})`);
+          g.addColorStop(1, 'hsla(0,0%,100%,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, b.y, b.r, 0, 6.29); ctx.fill();
+          continue;
+        }
+        const g = ctx.createRadialGradient(x - b.r * 0.35, b.y - b.r * 0.4, b.r * 0.05, x, b.y, b.r);
+        g.addColorStop(0, 'rgba(255,255,255,0.9)');
+        g.addColorStop(0.35, 'rgba(255,255,255,0.08)');
+        g.addColorStop(0.85, `hsla(${b.hue}, 80%, 70%, 0.18)`);
+        g.addColorStop(1, `hsla(${b.hue}, 80%, 96%, 0.55)`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, b.y, b.r, 0, 6.29); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1; ctx.stroke();
+        if (!still) { b.y -= b.v; if (b.y < -b.r) { b.y = h + b.r; b.x = rnd() * w; } }
+      }
+    };
+    let raf = 0, last = 0;
+    const loop = (t: number) => {
+      if (t - last > 33) { draw(t); last = t; }
+      raf = requestAnimationFrame(loop);
+    };
+    size();
+    addEventListener('resize', () => { size(); draw(performance.now()); });
+    if (still) { draw(0); return; }
+    document.addEventListener('visibilitychange', () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden) raf = requestAnimationFrame(loop);
+    });
+    raf = requestAnimationFrame(loop);
+  };
+  ('requestIdleCallback' in window ? requestIdleCallback : (f: () => void) => setTimeout(f, 200))(start);
+</script>
