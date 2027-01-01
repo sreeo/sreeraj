@@ -1,18 +1,7 @@
 ---
-import { getCollection } from 'astro:content';
 import TagLayout from '../layouts/TagLayout.astro';
-import { SECTIONS } from '../utils/sections';
-
+import { getPosts, SECTIONS } from '../utils/posts';
 const section = SECTIONS.find((s) => s.name === 'treks')!;
-const posts = (await getCollection('blog'))
-  .filter((p) => p.data.tags.includes('treks') || p.data.tags.includes('trek'))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const posts = (await getPosts()).filter((p) => section.match.some((m) => p.data.tags.includes(m)));
 ---
-
-<TagLayout
-  title="Treks"
-  kicker={`Section ${section.no} of 04 · printed in blue & yellow`}
-  description={section.blurb}
-  theme="trek"
-  posts={posts}
-/>
+<TagLayout title={section.label} description={section.blurb} posts={posts} kicker="Section" icon="doc-treks" theme={'treks' === 'treks' ? 'trek' : 'tech'} />

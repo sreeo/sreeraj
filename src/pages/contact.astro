@@ -1,45 +1,33 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import RisoPhoto from '../components/RisoPhoto.astro';
+import Window from '../components/Window.astro';
+import Icon from '../components/Icon.astro';
 
 const pages = await getCollection('pages');
 const contact = pages.find((p) => p.data.slug === 'contact');
 if (!contact) throw new Error('contact page missing from pages collection');
 const { Content } = await render(contact);
 ---
-
-<BaseLayout title="Letters — sreeraj.dev" description="How to write to Sreeraj: letters to the editor.">
-  <header class="page-head page-head--plain">
-    <div class="page-head-text">
-      <span class="kicker">Letters to the editor</span>
-      <h1 class="page-title overprint" data-ink="Write in">Write in</h1>
-      <p class="page-description">
-        Corrections, questions about a piece, or plans for a trek — all letters read.
-        Replies are slower above three thousand metres.
-      </p>
+<BaseLayout title="Contact — sreeraj.dev" description="How to reach Sreeraj: email and Twitter.">
+  <Window title="New Message" icon="dock-contact" class="doc-window mail" as="section" labelledby="contact-title">
+    <div class="toolbar">
+      <a class="gel-btn gel-btn--sm is-default" href="mailto:contact@sreeraj.dev?subject=Hello%20from%20sreeraj.dev">Send</a>
+      <a class="aqua-btn" href="https://twitter.com/bot_sree" rel="me noopener">Twitter</a>
+      <span class="toolbar-spacer"></span>
+      <a class="aqua-btn" href="/about/">About</a>
     </div>
-  </header>
-
-  <div class="editor-page">
-    <div class="prose" data-qa="contact">
-      <div class="coupon">
-        <h2>Cut out &amp; keep — how to reach the editor</h2>
+    <div class="page mail-page" data-qa="contact">
+      <dl class="mail-fields">
+        <div><dt>To:</dt><dd><span class="mail-token">Sreeraj</span></dd></div>
+        <div><dt>Subject:</dt><dd>Hello from sreeraj.dev</dd></div>
+      </dl>
+      <h1 class="post-header-title" id="contact-title">{contact.data.title}</h1>
+      <div class="prose">
+        <p>Questions about a post, a correction, a Postgres benchmark that disagrees with mine, or a trail that should be on the list: all welcome. Email is the surest way to reach me; I read everything and reply within a few days, a little slower when I am above three thousand metres.</p>
         <Content />
-        <p>
-          Letters about a specific piece are best with its page number (the
-          <span class="folio">pp. 00</span> on every slip), so the editor can find it in the stack.
-          Pitches for guest pieces on Postgres, infrastructure or Himalayan routes are
-          welcome too — this zine has a staff of one and is always short of copy.
-        </p>
       </div>
+      <p class="mail-sig">— Sent from my Aqua desktop</p>
     </div>
-    {contact.data.featureImage && (
-      <figure class="editor-photo">
-        <span class="tape tape--blue" aria-hidden="true"></span>
-        <RisoPhoto src={contact.data.featureImage} alt="A mountain view from one of Sreeraj's treks" eager width={800} height={1000} />
-        <figcaption>Fig. — where the slower replies get written.</figcaption>
-      </figure>
-    )}
-  </div>
+  </Window>
 </BaseLayout>

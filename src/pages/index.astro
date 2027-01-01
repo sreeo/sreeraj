@@ -1,176 +1,210 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Window from '../components/Window.astro';
 import PostCard from '../components/PostCard.astro';
-import RisoPhoto from '../components/RisoPhoto.astro';
-import { SECTIONS, stampFor } from '../utils/sections';
-import { getIssue, folioOf, issueLabel } from '../utils/issue';
+import Icon from '../components/Icon.astro';
+import { getPosts, SECTIONS, tagCounts, tagHref, kindOf, KIND_LABEL, fmtDate, trim } from '../utils/posts';
 
-const posts = await getIssue();
-const { issue, month, year } = issueLabel();
-
-// Cover photo: the newest featured trek, printed as a one-ink blue halftone.
-const isTrek = (p: (typeof posts)[number]) => p.data.tags.some((t) => t === 'treks' || t === 'trek');
-const coverStory = posts.find((p) => isTrek(p) && p.data.featured && p.data.featureImage)
-  ?? posts.find((p) => isTrek(p) && p.data.featureImage)
-  ?? posts[0];
-const coverIdx = posts.indexOf(coverStory);
-
-// Cover lines: the featured pieces that aren't the cover photo.
-const coverLines = posts
-  .map((p, i) => ({ p, i }))
-  .filter(({ p }) => p.data.featured && p !== coverStory)
-  .slice(0, 4);
-
-// Contents: featured pieces get a photo slip, the rest are text slips.
-const lead = posts.find((p) => p.data.featured && p.data.featureImage) ?? posts[0];
-const variantOf = (p: (typeof posts)[number]) =>
-  p === lead ? 'lead' : p.data.featured && p.data.featureImage ? 'photo' : 'text';
-
-const counts = SECTIONS.map((s) => ({
-  ...s,
-  count: posts.filter((p) => s.match.some((m) => p.data.tags.includes(m))).length,
-}));
-const lastFolio = folioOf(posts.length - 1);
-const masthead = `— ISSUE ${issue}`;
+const posts = await getPosts();
+const counts = tagCounts(posts);
+const sectionTags = new Set(SECTIONS.flatMap((s) => s.match));
+const otherTags = counts.filter(([t]) => !sectionTags.has(t));
+const lead = posts[0];
+const leadKind = kindOf(lead.data.tags);
+const newest = fmtDate(lead.data.pubDate);
+const isNew = Date.now() - lead.data.pubDate.valueOf() < 1000 * 60 * 60 * 24 * 365;
 ---
 
 <BaseLayout
-  title={`sreeraj.dev — Issue ${issue}`}
-  description="A self-published zine by Sreeraj: Postgres internals, Kubernetes plumbing, programming and Himalayan trek reports, run off in two inks."
+  title="sreeraj.dev — DevOps, Postgres, programming & treks"
+  description="Sreeraj's blog as a glossy Aqua desktop: browse DevOps, Postgres, programming and Himalayan trek notes in a Finder-style column view."
 >
-  <!-- ============ COVER ============ -->
-  <section class="cover" aria-labelledby="masthead">
-    <div class="cover-top">
-      <span>Issue {issue}</span>
-      <span class="ct-blue">DevOps · Postgres · Code · Mountains</span>
-      <span>{month} {year}</span>
-    </div>
-
-    <div class="cover-grid">
-      <h1 class="masthead" id="masthead">
-        <span class="sr-only">sreeraj.dev — Issue {issue}</span>
-        <svg viewBox="0 0 1200 236" aria-hidden="true" focusable="false">
-          <text x="0" y="150" font-family="Rubik Mono One, Arial Black, sans-serif" font-size="164" textLength="1200" lengthAdjust="spacingAndGlyphs">SREERAJ.DEV</text>
-          <text class="mh-issue" x="1200" y="228" text-anchor="end" font-family="Rubik Mono One, Arial Black, sans-serif" font-size="58" letter-spacing="-2">{masthead}</text>
-        </svg>
-      </h1>
-
-      <figure class="cover-photo">
-        <RisoPhoto src={coverStory.data.featureImage} mono eager width={1600} height={1200} />
-        <figcaption>
-          On the cover: <a href={`/${coverStory.data.slug}/`}>{coverStory.data.title}</a>, pp. {folioOf(coverIdx)}
-        </figcaption>
-      </figure>
-
-      <div class="cover-lines">
-        <h2 class="kicker">Inside this issue</h2>
-        <ol>
-          {coverLines.map(({ p, i }) => (
-            <li>
-              <a href={`/${p.data.slug}/`}>
-                <span class="cl-pp">{folioOf(i)}</span>
-                <span>
-                  <span class="cl-title">{p.data.title}</span>
-                  <span class="cl-tag">{stampFor(p.data.tags)} · {p.data.readingTime} min</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <p class="cover-blurb">
-        <strong>A zine</strong> about Postgres internals, Kubernetes plumbing and the odd
-        Himalayan pass — written by Sreeraj, run off in blue and pink, one drum at a time.
-      </p>
-    </div>
-
-    <p class="price-sticker" aria-hidden="true"><span><b>₹0</b>take one</span></p>
+  <section class="hello" aria-labelledby="wordmark">
+    <h1 class="wordmark" id="wordmark">sreeraj<span class="tld">.dev</span></h1>
+    <p class="hello-tagline">
+      {isNew && <span class="badge-new">New</span>}
+      <span><b>{posts.length} documents</b> on Kubernetes plumbing, Postgres internals, code and Himalayan trails</span>
+    </p>
   </section>
 
-  <div class="ink-band" aria-hidden="true"></div>
+  <Window title="sreeraj.dev" icon="folder" class="finder" id="finder">
+    <div class="toolbar">
+      <button class="aqua-btn aqua-btn--icon" type="button" data-back aria-label="Back"><Icon name="i-back" /></button>
+      <span class="crumb" data-crumb aria-live="polite">All Posts</span>
+      <nav class="segmented" aria-label="View">
+        <a href="/" aria-current="page">Posts</a>
+        <a href="/tags/">Tags</a>
+        <a href="/archive/">Archive</a>
+      </nav>
+      <span class="toolbar-spacer"></span>
+      <label class="search">
+        <Icon name="i-search" />
+        <input type="search" data-search placeholder="Search posts" aria-label="Search posts by title" autocomplete="off" />
+      </label>
+    </div>
 
-  <!-- ============ CONTENTS SPREAD ============ -->
-  <section class="spread" aria-labelledby="contents-title">
-    <div class="spread-inner">
-      <header class="section-head">
-        <div>
-          <span class="kicker">pp. 04 – {lastFolio}</span>
-          <h2 class="section-title overprint" id="contents-title" data-ink="Contents">Contents</h2>
+    <div class="columns" data-columns data-level="1">
+      <div class="columns-track">
+        <!-- Column 1: tags -->
+        <div class="column column-tags" data-col="0">
+          <div class="col-group">
+            <h2 class="col-group-label">Library</h2>
+            <ul class="col-list">
+              <li><a class="col-row is-selected" href="/" data-filter="" data-name="All Posts"><Icon name="folder" class="col-icon" /><span class="col-label">All Posts</span><span class="col-count">{posts.length}</span><Icon name="i-chev" class="chev" /></a></li>
+            </ul>
+          </div>
+          <div class="col-group">
+            <h2 class="col-group-label">Sections</h2>
+            <ul class="col-list">
+              {SECTIONS.map((s) => (
+                <li><a class="col-row" href={s.href} data-filter={s.match.join('|')} data-name={s.label}>
+                  <Icon name={`doc-${s.name}`} class="col-icon" />
+                  <span class="col-label">{s.label}</span>
+                  <span class="col-count">{posts.filter((p) => s.match.some((m) => p.data.tags.includes(m))).length}</span>
+                  <Icon name="i-chev" class="chev" />
+                </a></li>
+              ))}
+            </ul>
+          </div>
+          <div class="col-group">
+            <h2 class="col-group-label">Tags</h2>
+            <ul class="col-list">
+              {otherTags.map(([t, n]) => (
+                <li><a class="col-row" href={tagHref(t)} data-filter={t} data-name={t}>
+                  <Icon name="folder" class="col-icon" />
+                  <span class="col-label">{t}</span>
+                  <span class="col-count">{n}</span>
+                  <Icon name="i-chev" class="chev" />
+                </a></li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <p>
-          {posts.length} pieces, newest on top, cut out and pasted down. Hover a slip and
-          its two inks snap into register.
-        </p>
-      </header>
 
-      <ol class="collage" data-qa="post-list">
-        {posts.map((p, i) => (
-          <li>
-            <PostCard post={p} index={i} folio={folioOf(i)} variant={variantOf(p)} />
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <div class="ink-band ink-band--blue" aria-hidden="true"></div>
-
-  <!-- ============ SECTIONS ============ -->
-  <section class="spread" aria-labelledby="sections-title">
-    <div class="spread-inner">
-      <header class="section-head">
-        <div>
-          <span class="kicker">Filed by section</span>
-          <h2 class="section-title overprint" id="sections-title" data-ink="Sections">Sections</h2>
+        <!-- Column 2: posts in the selected tag -->
+        <div class="column column-posts" data-col="1">
+          <h2 class="col-group-label" data-posts-label>All Posts · newest first</h2>
+          <ol class="col-list" data-qa="post-list">
+            {posts.map((p, i) => <PostCard post={p} variant="row" selected={i === 0} />)}
+          </ol>
+          <p class="col-empty" data-empty hidden>No documents match.</p>
         </div>
-        <p>Four rubber stamps on the editor's desk. Everything else lives under <a class="ink-link" href="/tags/">tags</a>.</p>
-      </header>
-      <ul class="stamp-rack">
-        {counts.map((s) => (
-          <li>
-            <a class="stamp-card" href={s.href}>
-              <span class="sc-no overprint" data-ink={s.no} aria-hidden="true">{s.no}</span>
-              <span class="sc-name">{s.label}</span>
-              <span class="sc-blurb">{s.blurb}</span>
-              <span class="sc-count">{s.count} {s.count === 1 ? 'piece' : 'pieces'} →</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
 
-  <!-- ============ EDITOR'S LETTER ============ -->
-  <section class="spread" aria-labelledby="letter-title" style="padding-top:0">
-    <div class="spread-inner letter">
-      <div class="letter-body">
-        <span class="kicker">From the editor</span>
-        <h2 class="section-title" id="letter-title" style="margin:16px 0 32px">Why a zine?</h2>
-        <p>
-          Because the internet got smooth. This is a notebook kept by a backend engineer
-          who spends weekdays inside Postgres query plans and Kubernetes manifests, and
-          some weekends above 3,500 metres. The two don't obviously belong together, which
-          is exactly what zines are for.
-        </p>
-        <p>
-          Every month the whole thing gets reprinted in a new style. This issue is set
-          on a Riso: two inks, slight misregistration, staples. Dial the drum offset to
-          zero in the footer if it bothers you.
-        </p>
-        <p class="letter-sign">— Sreeraj, editor &amp; only staff</p>
+        <!-- Column 3: Get Info -->
+        <div class="column column-info" data-col="2">
+          <div class="info" data-info aria-live="polite">
+            <div class="info-preview" data-info-preview>
+              {lead.data.featureImage
+                ? <img src={lead.data.featureImage} alt="" width="640" height="400" data-info-img />
+                : <Icon name={`doc-${leadKind}`} class="doc-icon" />}
+            </div>
+            <div class="info-kind"><Icon name={`doc-${leadKind}`} class="doc-icon" /><span data-info-kind>{KIND_LABEL[leadKind]}</span></div>
+            <h2 class="info-title" data-info-title>{lead.data.title}</h2>
+            <dl class="info-meta">
+              <dt>Published</dt><dd data-info-date>{fmtDate(lead.data.pubDate, 'long')}</dd>
+              <dt>Reading</dt><dd data-info-read>{lead.data.readingTime} min read</dd>
+              <dt>Tags</dt><dd data-info-tags>{lead.data.tags.join(', ')}</dd>
+            </dl>
+            <p class="info-excerpt" data-info-excerpt>{trim(lead.data.description, 220)}</p>
+            <div class="info-actions">
+              <a class="gel-btn is-default" href={`/${lead.data.slug}/`} data-open>Open</a>
+              <span class="info-hint">or double-click</span>
+            </div>
+          </div>
+        </div>
       </div>
-      <aside class="letter-aside" aria-label="More from the zine">
-        <span class="tape tape--blue" aria-hidden="true"></span>
-        <h3>Also in the bag</h3>
-        <ul>
-          <li><a class="ink-link" href="/about/">Meet the editor</a></li>
-          <li><a class="ink-link" href="/contact/">Write a letter</a></li>
-          <li><a class="ink-link" href="/archive/">Back issues shelf</a></li>
-          <li><a class="ink-link" href="/tags/">The stamp drawer (all tags)</a></li>
-          <li><a class="ink-link" href="/rss.xml">Subscribe by RSS</a></li>
-        </ul>
-      </aside>
     </div>
-  </section>
+
+    <div class="statusbar">
+      <span><strong data-count>{posts.length} items</strong></span>
+      <span>{counts.length} tags</span>
+      <span>Latest: {newest}</span>
+    </div>
+  </Window>
 </BaseLayout>
+
+<script>
+  const root = document.getElementById('finder');
+  const cols = root?.querySelector<HTMLElement>('[data-columns]');
+  if (root && cols) {
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const tagRows = [...root.querySelectorAll<HTMLAnchorElement>('.col-row')];
+    const cards = [...root.querySelectorAll<HTMLElement>('.column-posts .post-card')];
+    const search = $<HTMLInputElement>('[data-search]');
+    const narrow = matchMedia('(max-width: 879px)');
+    let filter = '', query = '', name = 'All Posts', current: HTMLAnchorElement | null = root.querySelector('.row-card.is-selected');
+
+    const setLevel = (n: number) => {
+      cols.dataset.level = String(n);
+      root.querySelectorAll<HTMLElement>('[data-col]').forEach((c) => (c.inert = narrow.matches && c.dataset.col !== String(n)));
+      $('[data-crumb]').textContent = ['Tags', name, 'Get Info'][n];
+      $<HTMLButtonElement>('[data-back]').disabled = narrow.matches ? n === 0 : filter === '' && !query;
+    };
+    const slide = () => ['.column-posts', '.column-info'].forEach((s) => {
+      const c = $(s); c.classList.remove('is-sliding'); void c.offsetWidth; c.classList.add('is-sliding');
+    });
+    const show = (row: HTMLAnchorElement | null) => {
+      current?.classList.remove('is-selected'); current?.removeAttribute('aria-current');
+      current = row;
+      if (!row) return;
+      row.classList.add('is-selected'); row.setAttribute('aria-current', 'true');
+      const d = row.dataset;
+      $('[data-info-title]').textContent = d.t!;
+      $('[data-info-date]').textContent = d.d!;
+      $('[data-info-read]').textContent = d.r!;
+      $('[data-info-tags]').textContent = d.tg || '—';
+      $('[data-info-kind]').textContent = d.kl!;
+      $('[data-info-excerpt]').textContent = d.x!;
+      $('.info-kind use').setAttribute('href', `#doc-${d.k}`);
+      $('[data-info-preview]').innerHTML = d.i
+        ? `<img src="${d.i}" alt="" width="640" height="400">`
+        : `<svg class="doc-icon" aria-hidden="true"><use href="#doc-${d.k}"/></svg>`;
+      $<HTMLAnchorElement>('[data-open]').href = row.href;
+    };
+    const apply = () => {
+      const f = filter && !query ? filter.split('|') : [];
+      let n = 0;
+      for (const c of cards) {
+        const tags = (c.dataset.tags || '').split('|');
+        const hit = (!f.length || f.some((t) => tags.includes(t))) && (!query || c.dataset.title!.includes(query));
+        c.hidden = !hit; if (hit) n++;
+      }
+      $('[data-count]').textContent = `${n} item${n === 1 ? '' : 's'}`;
+      $('[data-empty]').hidden = n > 0;
+      $('[data-posts-label]').textContent = query ? `Search: “${search.value}” · all posts` : `${name} · newest first`;
+      show(cards.find((c) => !c.hidden)?.querySelector('a') ?? null);
+    };
+    const pickTag = (a: HTMLAnchorElement) => {
+      tagRows.forEach((r) => r.classList.toggle('is-selected', r === a));
+      filter = a.dataset.filter || ''; name = a.dataset.name || 'All Posts';
+      apply(); slide(); setLevel(1);
+    };
+    const open = (row: HTMLAnchorElement) => { row.style.viewTransitionName = 'genie'; location.href = row.href; };
+
+    tagRows.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); pickTag(a); }));
+    root.querySelectorAll<HTMLAnchorElement>('[data-row]').forEach((row) => {
+      row.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (row === current && !narrow.matches) return open(row);
+        show(row); if (narrow.matches) { slide(); setLevel(2); }
+      });
+      row.addEventListener('dblclick', () => open(row));
+      row.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        const vis = cards.filter((c) => !c.hidden).map((c) => c.querySelector<HTMLAnchorElement>('a')!);
+        const next = vis[vis.indexOf(row) + (e.key === 'ArrowDown' ? 1 : -1)];
+        if (next) { show(next); next.focus(); }
+      });
+    });
+    $<HTMLAnchorElement>('[data-open]').addEventListener('click', (e) => { if (current) { e.preventDefault(); open(current); } });
+    $('[data-back]').addEventListener('click', () => {
+      const lvl = Number(cols.dataset.level);
+      if (narrow.matches) return setLevel(Math.max(0, lvl - 1));
+      search.value = ''; query = ''; pickTag(tagRows[0]);
+    });
+    search.addEventListener('input', () => { query = search.value.trim().toLowerCase(); apply(); setLevel(1); });
+    narrow.addEventListener('change', () => setLevel(Number(cols.dataset.level)));
+    setLevel(1);
+  }
+</script>

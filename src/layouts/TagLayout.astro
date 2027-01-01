@@ -1,64 +1,52 @@
 ---
-// A section of the zine: rubber-stamped header, then the slips filed under it.
-import type { CollectionEntry } from 'astro:content';
+// A Finder list-view window: Places sidebar, folder header, zebra rows.
 import BaseLayout from './BaseLayout.astro';
+import Window from '../components/Window.astro';
 import PostCard from '../components/PostCard.astro';
-import RisoPhoto from '../components/RisoPhoto.astro';
-import { getIssue, folioMap } from '../utils/issue';
+import FinderSidebar from '../components/FinderSidebar.astro';
+import Icon from '../components/Icon.astro';
+import type { Post } from '../utils/posts';
 
 interface Props {
   title: string;
-  kicker: string;
   description?: string;
+  posts: Post[];
+  kicker?: string;
+  icon?: string;
   theme?: 'tech' | 'trek';
-  posts: CollectionEntry<'blog'>[];
 }
-
-const { title, kicker, description, theme = 'tech', posts } = Astro.props;
-const folios = folioMap(await getIssue());
-const cover = posts.find((p) => p.data.featureImage);
-const years = posts.map((p) => p.data.pubDate.getUTCFullYear());
-const span = years.length ? (Math.min(...years) === Math.max(...years) ? `${years[0]}` : `${Math.min(...years)}–${Math.max(...years)}`) : '';
-const minutes = posts.reduce((n, p) => n + p.data.readingTime, 0);
+const { title, description = '', posts, kicker = 'Folder', icon = 'folder', theme = 'tech' } = Astro.props;
+const sorted = [...posts].sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const minutes = sorted.reduce((n, p) => n + p.data.readingTime, 0);
 ---
-
-<BaseLayout title={`${title} — sreeraj.dev`} description={description} theme={theme}>
-  <header class:list={['page-head', !cover && 'page-head--plain']}>
-    <div class="page-head-text">
-      <span class="kicker">{kicker}</span>
-      <div>
-        <h1 class="page-title page-title--stamp overprint" data-ink={title}>{title}</h1>
-      </div>
-      {description && <p class="page-description">{description}</p>}
-      <p class="page-count">
-        <span><b>{posts.length}</b> {posts.length === 1 ? 'piece' : 'pieces'}</span>
-        {span && <span>printed <b>{span}</b></span>}
-        <span><b>{minutes}</b> min of reading</span>
-      </p>
+<BaseLayout title={`${title} — sreeraj.dev`} description={description || `Posts filed under ${title} on sreeraj.dev.`} theme={theme}>
+  <Window title={title} icon={icon} class="listwin">
+    <div class="toolbar">
+      <a class="aqua-btn aqua-btn--icon" href="/" aria-label="Back to all posts"><Icon name="i-back" /></a>
+      <nav class="segmented" aria-label="View">
+        <a href="/">Columns</a>
+        <a href="/tags/">Icons</a>
+        <a href={Astro.url.pathname} aria-current="page">List</a>
+      </nav>
+      <span class="toolbar-spacer"></span>
+      <a class="aqua-btn" href="/rss.xml"><Icon name="i-rss" />Subscribe</a>
     </div>
-    {cover && (
-      <div class="page-head-photo">
-        <span class="tape" aria-hidden="true"></span>
-        <RisoPhoto src={cover.data.featureImage} eager width={800} height={1000} />
+    <div class="listwin-body">
+      <FinderSidebar />
+      <div class="list-main">
+        <header class="list-head">
+          <Icon name={icon} class="folder-icon" />
+          <h1 class="section-title">{title}</h1>
+          <p class="page-description">{description}<span class="page-stats">{kicker} · {sorted.length} {sorted.length === 1 ? 'document' : 'documents'} · {minutes} min of reading</span></p>
+        </header>
+        <div class="list-table">
+          <div class="list-cols" aria-hidden="true"><span>Name</span><span>Date Published <Icon name="i-chev" /></span><span class="lc-kind">Kind</span><span class="lc-time">Time</span></div>
+          <ol class="list-rows" data-qa="post-list">
+            {sorted.map((p) => <PostCard post={p} variant="list" />)}
+          </ol>
+        </div>
       </div>
-    )}
-  </header>
-
-  <div class="ink-band" aria-hidden="true"></div>
-
-  <section class="spread" aria-label={`Pieces filed under ${title}`}>
-    <div class="spread-inner">
-      {posts.length > 0 ? (
-        <ol class="collage" data-qa="post-list">
-          {posts.map((p, i) => (
-            <li>
-              <PostCard post={p} index={i} folio={folios.get(p.data.slug) ?? '00'} variant={p.data.featureImage && i % 3 === 0 ? 'photo' : 'text'} heading="h2" />
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p data-qa="post-list">Nothing has been filed here yet.</p>
-      )}
     </div>
-  </section>
+    <div class="statusbar"><span><strong>{sorted.length} items</strong></span><span>Sorted by date, newest first</span></div>
+  </Window>
 </BaseLayout>

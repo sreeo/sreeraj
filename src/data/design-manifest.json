@@ -1,20 +1,20 @@
 {
-  "trend": "Risograph Zine",
-  "description": "A self-published zine run off a Riso duplicator: fluorescent pink and medium blue soy inks laid down one drum at a time, multiply overprints, two-ink halftone trek photos, paper grain, slight misregistration (with a footer dial to zero it), tape, staples and rubber-stamp sections. Cover + contents collage on the home page, a staple-spine nav, a calm one-ink reading column for posts.",
-  "primaryColor": "#FF48B0",
+  "trend": "Aqua / Frutiger Aero",
+  "description": "The site as a Mac OS X Aqua desktop on a Frutiger Aero sky: a glossy menu bar carries the nav; the home page is one brushed-aluminium Finder window whose column view browses tags → posts → a Get Info pane with a throbbing gel Open button (a drill-down stack on mobile); sections and tags are Finder list-view windows with a Places sidebar and zebra rows; posts open with a view-transition 'genie' into a focused document window with a flat white 680px reading page and a Contents sheet that drops from the title bar; the archive is a Cover Flow of edition cards with reflections. Original glossy document, folder and Dock icons, a neighbour-aware magnifying Dock footer, gel scrollbars, window-shade double-click, a generative bubble-and-bokeh sky, and a Graphite dark theme.",
+  "primaryColor": "#3A8DDE",
   "fonts": [
-    "Rubik Mono One",
-    "Space Grotesk",
-    "IBM Plex Serif",
-    "IBM Plex Mono"
+    "Hind",
+    "Nunito",
+    "Source Sans 3",
+    "Fira Mono"
   ],
-  "month": "2026-12",
+  "month": "2027-01",
   "fingerprint": {
-    "family": "medium",
-    "era": "1990s–2020s DIY riso and zine print culture (Japanese stencil duplicators, global indie press)",
-    "layoutArchetype": "collage",
-    "typeClass": "mixed",
-    "palette": "limited",
+    "family": "digital-subculture",
+    "era": "2000–2008 Mac OS X Aqua and Web 2.0 / Frutiger Aero, revived 2023–2026",
+    "layoutArchetype": "dashboard",
+    "typeClass": "sans",
+    "palette": "polychrome",
     "density": "balanced"
   }
 }

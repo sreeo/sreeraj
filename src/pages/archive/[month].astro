@@ -1,0 +1,35 @@
+---
+// Fallback for registry months whose static snapshot has not been copied into
+// public/archive/<month>/ yet (deploy rebuilds them from their edition branch).
+// Months that already have a snapshot are skipped so the real copy wins.
+import fs from 'node:fs';
+import path from 'node:path';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Window from '../../components/Window.astro';
+import Icon from '../../components/Icon.astro';
+import { editions, monthName, shortTrend, type Edition } from '../../utils/archive';
+
+export function getStaticPaths() {
+  const dir = path.join(process.cwd(), 'public', 'archive');
+  return editions
+    .filter((e) => !fs.existsSync(path.join(dir, e.month, 'index.html')))
+    .map((e) => ({ params: { month: e.month }, props: { edition: e } }));
+}
+
+const { edition } = Astro.props as { edition: Edition };
+---
+<BaseLayout title={`${monthName(edition.month)} edition — sreeraj.dev`} description={edition.description}>
+  <Window title={`${shortTrend(edition.trend)} — ${monthName(edition.month)}`} class="alert" as="section" labelledby="ed-title">
+    <div class="alert-body">
+      <Icon name="dock-archive" />
+      <div>
+        <h1 id="ed-title">{shortTrend(edition.trend)} is being copied to the archive.</h1>
+        <p>The {monthName(edition.month)} edition is preserved from its source branch when the site deploys. Check back shortly, or browse the other editions meanwhile.</p>
+      </div>
+      <div class="alert-actions">
+        <a class="aqua-btn" href="/">Go Home</a>
+        <a class="gel-btn is-default" href="/archive/">All Editions</a>
+      </div>
+    </div>
+  </Window>
+</BaseLayout>

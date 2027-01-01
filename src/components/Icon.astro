@@ -1,0 +1,7 @@
+---
+interface Props { name: string; class?: string; label?: string }
+const { name, class: cls, label } = Astro.props;
+---
+{label
+  ? <svg class={cls} role="img" aria-label={label}><use href={`#${name}`} /></svg>
+  : <svg class={cls} aria-hidden="true" focusable="false"><use href={`#${name}`} /></svg>}

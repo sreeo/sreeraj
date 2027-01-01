@@ -1,25 +1,21 @@
 ---
-// A calm single column printed in one ink. Only the title spread, pull
-// quotes, figures and section breaks go through the second drum.
+// One focused document window on the sky desktop: glossy chrome, a flat white
+// 70ch page, and a sheet (table of contents) that drops from the title bar.
 import BaseLayout from './BaseLayout.astro';
+import Window from '../components/Window.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import TagList from '../components/TagList.astro';
-import RisoPhoto from '../components/RisoPhoto.astro';
-import { sectionFor, stampFor } from '../utils/sections';
+import Icon from '../components/Icon.astro';
+import { sectionFor, kindOf, trim } from '../utils/posts';
 
 interface TrekStatsData {
-  elevation?: string;
-  distance?: string;
-  duration?: string;
-  difficulty?: string;
-  basecamp?: string;
-  season?: string;
-  startAlt?: number;
-  peakAlt?: number;
+  elevation?: string; distance?: string; duration?: string; difficulty?: string;
+  basecamp?: string; season?: string; startAlt?: number; peakAlt?: number;
 }
-
+interface Heading { depth: number; slug: string; text: string }
 interface Props {
   title: string;
+  slug: string;
   description?: string;
   pubDate: Date;
   updatedDate?: Date;
@@ -28,113 +24,110 @@ interface Props {
   author?: string;
   readingTime?: number;
   theme?: 'tech' | 'trek';
-  folio: string;
   prevPost?: { slug: string; title: string } | null;
   nextPost?: { slug: string; title: string } | null;
   trekStats?: TrekStatsData;
+  headings?: Heading[];
 }
 
 const {
-  title, description, pubDate, updatedDate, featureImage,
+  title, slug, description, pubDate, updatedDate, featureImage,
   tags = [], author = 'Sreeraj', readingTime = 1, theme = 'tech',
-  folio, prevPost = null, nextPost = null, trekStats,
+  prevPost = null, nextPost = null, trekStats, headings = [],
 } = Astro.props;
 
 const section = sectionFor(tags);
+const kind = kindOf(tags);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const showUpdated = updatedDate && updatedDate.toISOString().slice(0, 10) !== pubDate.toISOString().slice(0, 10);
-
-const statRows = trekStats
+const stats = trekStats
   ? ([
-      ['Summit', trekStats.elevation],
-      ['Distance', trekStats.distance],
-      ['Duration', trekStats.duration],
-      ['Difficulty', trekStats.difficulty],
-      ['Basecamp', trekStats.basecamp],
-      ['Season', trekStats.season],
-    ].filter(([, v]) => v) as Array<[string, string]>)
+      ['Summit', trekStats.elevation], ['Distance', trekStats.distance], ['Duration', trekStats.duration],
+      ['Difficulty', trekStats.difficulty], ['Base camp', trekStats.basecamp], ['Season', trekStats.season],
+    ].filter(([, v]) => v) as [string, string][])
   : [];
-const ascent = trekStats?.startAlt && trekStats?.peakAlt ? { from: trekStats.startAlt, to: trekStats.peakAlt } : null;
-const dek = description && description.length > 240 ? `${description.slice(0, 236).replace(/\s+\S*$/, '')}…` : description;
+const climb = trekStats?.startAlt && trekStats?.peakAlt ? Math.round((trekStats.startAlt / trekStats.peakAlt) * 100) : 0;
 ---
-
-<BaseLayout title={`${title} — sreeraj.dev`} description={description} image={featureImage} theme={theme}>
-  <article>
-    <header class="title-spread">
-      <div class="title-spread-inner">
-        <div class="ts-top">
-          {section
-            ? <a class="stamp stamp--section" href={section.href}>Section {section.no} · {section.label}</a>
-            : <span class="stamp stamp--section">{stampFor(tags)}</span>}
-          <span class="kicker">{theme === 'trek' ? 'Trip report' : 'Field notes'}</span>
-          <span class="folio">pp. {folio}</span>
-        </div>
-        <h1 class="post-header-title overprint" data-qa="post-title" data-ink={title}>{title}</h1>
-        {dek && <p class="post-dek">{dek}</p>}
-        <div class="post-header-meta">
-          <span class="phm-item"><span class="phm-label">Printed</span><FormattedDate date={pubDate} format="long" /></span>
-          {showUpdated && <span class="phm-item"><span class="phm-label">Reprinted</span><FormattedDate date={updatedDate!} format="long" /></span>}
-          <span class="phm-item"><span class="phm-label">By</span>{author}</span>
-          <span class="phm-item"><span class="phm-label">Read</span>{readingTime} min</span>
-          {tags.length > 0 && <TagList tags={tags} />}
-        </div>
+<BaseLayout title={`${title} — sreeraj.dev`} description={description} image={featureImage || undefined} theme={theme}>
+  <Window title={`${slug}.md`} icon={`doc-${kind}`} class="doc-window" as="article" labelledby="post-title">
+    {toc.length > 1 && (
+      <button slot="titlebar-end" class="aqua-btn" type="button" data-toc-toggle aria-expanded="false" aria-controls="toc-sheet">
+        <Icon name="i-list" />Contents
+      </button>
+    )}
+    {toc.length > 1 && (
+      <div slot="sheet" class="sheet" id="toc-sheet" hidden>
+        <h2>On this page</h2>
+        <ol>{toc.map((h) => <li class={`depth-${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        <div class="sheet-actions"><button class="gel-btn gel-btn--sm" type="button" data-toc-close>Done</button></div>
       </div>
-    </header>
-
-    {featureImage && (
-      <figure class="trek-hero-wrap">
-        <span class="tape tape--left" aria-hidden="true"></span>
-        <span class="tape tape--right tape--pink" aria-hidden="true"></span>
-        <RisoPhoto src={featureImage} eager width={1600} height={900} />
-        <figcaption><span>Fig. 1 — {title}</span><span>two-ink halftone</span></figcaption>
-      </figure>
     )}
 
-    {statRows.length > 0 && (
-      <section class="trek-journal" aria-label="Trail card">
-        <span class="tape" aria-hidden="true"></span>
-        <h2>Trail card</h2>
-        <dl>
-          {statRows.map(([k, v]) => (
-            <div><dt>{k}</dt><dd>{v}</dd></div>
-          ))}
-        </dl>
-        {ascent && (
-          <svg class="ascent" viewBox="0 0 600 90" role="img" aria-label={`Ascent from ${ascent.from} m to ${ascent.to} m`}>
-            <path d="M4 82 L90 66 L140 72 L230 40 L280 52 L380 14 L420 30 L470 22 L596 82" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
-            <path d="M4 86 H596" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" />
-            <path d="M380 14 v-12 l14 5 l-14 5" fill="currentColor" />
-            <text x="4" y="58" font-size="14" fill="currentColor" font-family="IBM Plex Mono, monospace">{ascent.from} m</text>
-            <text x="370" y="12" font-size="14" fill="currentColor" font-family="IBM Plex Mono, monospace" text-anchor="end">{ascent.to} m</text>
-          </svg>
-        )}
-      </section>
-    )}
-
-    <div class:list={['prose', theme === 'trek' && 'trek-prose']} data-qa="post-body">
-      <slot />
-    </div>
-
-    <p class="post-end"><span class="pe-mark" aria-hidden="true"></span> End of piece · pp. {folio} <span class="pe-mark" aria-hidden="true"></span></p>
-
-    <div class="ink-band" aria-hidden="true"></div>
-
-    <nav class="post-nav" aria-label="Turn the page">
-      {prevPost ? (
-        <a href={`/${prevPost.slug}/`} class="post-nav-link">
-          <span class="post-nav-border">← Older piece</span>
-          <span class="post-nav-title">{prevPost.title}</span>
-        </a>
-      ) : (
-        <div class="post-nav-empty">This is the oldest piece in the issue.</div>
-      )}
-      {nextPost ? (
-        <a href={`/${nextPost.slug}/`} class="post-nav-link post-nav-link--next">
-          <span class="post-nav-border">Newer piece →</span>
-          <span class="post-nav-title">{nextPost.title}</span>
-        </a>
-      ) : (
-        <div class="post-nav-empty">This is the newest piece — back to the <a class="ink-link" href="/">cover</a>.</div>
-      )}
+    <nav class="pathbar" aria-label="Breadcrumb">
+      <a href="/">sreeraj.dev</a>
+      {section && <><Icon name="i-chev" class="chev" /><a href={section.href}>{section.label}</a></>}
+      <Icon name="i-chev" class="chev" />
+      <span aria-current="page">{title}</span>
     </nav>
-  </article>
+
+    <div class="page">
+      <header class="post-header">
+        <TagList tags={tags} />
+        <h1 class="post-header-title" id="post-title" data-qa="post-title">{title}</h1>
+        <p class="post-header-meta">
+          <span><Icon name="i-user" />{author}</span>
+          <span><Icon name="i-cal" /><FormattedDate date={pubDate} style="long" /></span>
+          <span><Icon name="i-clock" />{readingTime} min read</span>
+          {showUpdated && <span>Updated <FormattedDate date={updatedDate!} /></span>}
+        </p>
+        {description && <p class:list={['post-lede', { 'post-lede--long': description.length > 160 }]}>{trim(description, 280)}</p>}
+      </header>
+
+      {featureImage && (
+        <figure class:list={['hero-shot', { 'trek-hero-wrap': theme === 'trek' }]}>
+          <img src={featureImage} alt="" width="1400" height="788" loading="eager" decoding="async" />
+          {theme === 'trek' && trekStats?.elevation && <figcaption>Summit {trekStats.elevation}</figcaption>}
+        </figure>
+      )}
+
+      {stats.length > 0 && (
+        <aside class="trek-journal" aria-label="Trek info">
+          <h2><Icon name="doc-treks" class="w-4 h-4" />Get Info</h2>
+          <dl>{stats.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          {climb > 0 && (
+            <div class="alt-meter" role="img" aria-label={`Start altitude ${trekStats!.startAlt} m of ${trekStats!.peakAlt} m summit`}>
+              <span style={`width:${climb}%`}></span>
+            </div>
+          )}
+        </aside>
+      )}
+
+      <div class:list={['prose', { 'trek-prose': theme === 'trek' }]} data-qa="post-body">
+        <slot />
+      </div>
+
+      {(prevPost || nextPost) && (
+        <nav class="post-nav post-nav-border" aria-label="More posts">
+          {prevPost && <a class="post-nav-link" href={`/${prevPost.slug}/`}><small>‹ Older</small><span>{prevPost.title}</span></a>}
+          {nextPost && <a class="post-nav-link post-nav-link--next" href={`/${nextPost.slug}/`}><small>Newer ›</small><span>{nextPost.title}</span></a>}
+        </nav>
+      )}
+    </div>
+  </Window>
 </BaseLayout>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-toc-toggle]');
+  const sheet = document.getElementById('toc-sheet');
+  if (btn && sheet) {
+    const set = (open: boolean) => {
+      sheet.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) sheet.querySelector<HTMLElement>('a')?.focus();
+    };
+    btn.addEventListener('click', () => set(sheet.hidden));
+    sheet.querySelector('[data-toc-close]')?.addEventListener('click', () => { set(false); btn.focus(); });
+    sheet.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) { set(false); btn.focus(); } });
+  }
+</script>

@@ -1,0 +1,131 @@
+---
+// One hidden sprite of original glossy artwork, referenced with <use href="#…">.
+// Kept at 0×0 (not display:none) so the gradients still resolve.
+---
+<svg class="sr-only" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <linearGradient id="g-page" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E3E8EE"/></linearGradient>
+    <linearGradient id="g-fold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F8"/><stop offset="1" stop-color="#B9C1CA"/></linearGradient>
+    <linearGradient id="g-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <radialGradient id="g-blue" cx=".5" cy=".75" r=".75"><stop offset="0" stop-color="#A9D8FF"/><stop offset=".55" stop-color="#3A8DDE"/><stop offset="1" stop-color="#0A4FA8"/></radialGradient>
+    <radialGradient id="g-teal" cx=".5" cy=".75" r=".75"><stop offset="0" stop-color="#A6ECF5"/><stop offset=".55" stop-color="#2DA3C4"/><stop offset="1" stop-color="#0E5F7D"/></radialGradient>
+    <radialGradient id="g-amber" cx=".5" cy=".75" r=".75"><stop offset="0" stop-color="#FFE0A3"/><stop offset=".55" stop-color="#F59A23"/><stop offset="1" stop-color="#B35A06"/></radialGradient>
+    <radialGradient id="g-lime" cx=".5" cy=".75" r=".75"><stop offset="0" stop-color="#E4F8C6"/><stop offset=".55" stop-color="#8CD23C"/><stop offset="1" stop-color="#3F7A0C"/></radialGradient>
+    <radialGradient id="g-grey" cx=".5" cy=".75" r=".75"><stop offset="0" stop-color="#F0F2F4"/><stop offset=".55" stop-color="#A9AFB6"/><stop offset="1" stop-color="#6B737C"/></radialGradient>
+    <linearGradient id="g-folder-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DB8EE"/><stop offset="1" stop-color="#3C8AD6"/></linearGradient>
+    <linearGradient id="g-folder" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C2E3FB"/><stop offset=".5" stop-color="#7DBBF0"/><stop offset=".52" stop-color="#5BA6E8"/><stop offset="1" stop-color="#8CC7F4"/></linearGradient>
+    <linearGradient id="g-alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F7F8"/><stop offset=".5" stop-color="#D5D9DE"/><stop offset=".52" stop-color="#C4C9CF"/><stop offset="1" stop-color="#E4E7EA"/></linearGradient>
+    <linearGradient id="g-limebox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D4F5A8"/><stop offset=".48" stop-color="#8CD23C"/><stop offset=".52" stop-color="#6FB523"/><stop offset="1" stop-color="#A6E264"/></linearGradient>
+    <linearGradient id="g-drop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFE9FF"/><stop offset=".5" stop-color="#3A8DDE"/><stop offset="1" stop-color="#0A4FA8"/></linearGradient>
+    <linearGradient id="g-env" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D8E6F4"/></linearGradient>
+    <linearGradient id="g-warn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2A8"/><stop offset=".5" stop-color="#F7C52C"/><stop offset="1" stop-color="#D68F06"/></linearGradient>
+
+    <!-- Document page, shared by every doc icon -->
+    <g id="doc-page">
+      <path d="M13 3h28l14 14v42a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="url(#g-page)" stroke="#8A939D" stroke-width="1.2"/>
+      <path d="M41 3v11a3 3 0 0 0 3 3h11z" fill="url(#g-fold)" stroke="#8A939D" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M16 11h20M16 16h18M16 21h30" stroke="#C5CCD4" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g id="doc-badge-gloss"><ellipse cx="33" cy="35.5" rx="10" ry="5.5" fill="url(#g-gloss)"/></g>
+  </defs>
+
+  <symbol id="doc-devops" viewBox="0 0 64 64">
+    <use href="#doc-page"/>
+    <circle cx="33" cy="42" r="14" fill="url(#g-blue)" stroke="#0A4FA8" stroke-width="1"/>
+    <g fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"><circle cx="33" cy="42" r="6"/><path d="M33 31.5v4.5M33 48v4.5M22.5 42H27M39 42h4.5M25.6 34.6l3.2 3.2M37.2 46.2l3.2 3.2M25.6 49.4l3.2-3.2M37.2 37.8l3.2-3.2"/></g>
+    <use href="#doc-badge-gloss"/>
+  </symbol>
+  <symbol id="doc-postgres" viewBox="0 0 64 64">
+    <use href="#doc-page"/>
+    <circle cx="33" cy="42" r="14" fill="url(#g-teal)" stroke="#0E5F7D" stroke-width="1"/>
+    <g fill="none" stroke="#FFFFFF" stroke-width="2"><ellipse cx="33" cy="35.5" rx="7" ry="2.6"/><path d="M26 35.5v13c0 1.5 3.1 2.6 7 2.6s7-1.1 7-2.6v-13M26 42c0 1.5 3.1 2.6 7 2.6s7-1.1 7-2.6"/></g>
+    <use href="#doc-badge-gloss"/>
+  </symbol>
+  <symbol id="doc-programming" viewBox="0 0 64 64">
+    <use href="#doc-page"/>
+    <circle cx="33" cy="42" r="14" fill="url(#g-amber)" stroke="#B35A06" stroke-width="1"/>
+    <path d="M28 36.5 22.5 42l5.5 5.5M38 36.5l5.5 5.5-5.5 5.5M35 34.5l-4 15" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <use href="#doc-badge-gloss"/>
+  </symbol>
+  <symbol id="doc-treks" viewBox="0 0 64 64">
+    <use href="#doc-page"/>
+    <circle cx="33" cy="42" r="14" fill="url(#g-lime)" stroke="#3F7A0C" stroke-width="1"/>
+    <path d="M22 49.5 30 36l4.5 7 2.5-3.5 6 10z" fill="#FFFFFF"/>
+    <path d="M30 36l2.4 3.8-1.6 1.6-1.6-1.2-1.4 1.4z" fill="#2E5E0A" opacity=".55"/>
+    <use href="#doc-badge-gloss"/>
+  </symbol>
+  <symbol id="doc-misc" viewBox="0 0 64 64">
+    <use href="#doc-page"/>
+    <circle cx="33" cy="42" r="14" fill="url(#g-grey)" stroke="#6B737C" stroke-width="1"/>
+    <path d="M26 38h14M26 42.5h14M26 47h9" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+    <use href="#doc-badge-gloss"/>
+  </symbol>
+
+  <symbol id="folder" viewBox="0 0 64 64">
+    <path d="M6 14a3 3 0 0 1 3-3h15l5 5h26a3 3 0 0 1 3 3v6H6z" fill="url(#g-folder-back)" stroke="#2E74BC" stroke-width="1.2"/>
+    <path d="M4 22a3 3 0 0 1 3-3h50a3 3 0 0 1 3 3l-2 32a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="url(#g-folder)" stroke="#2E74BC" stroke-width="1.2"/>
+    <path d="M8 23h48l-.6 10H8.6z" fill="url(#g-gloss)" opacity=".75"/>
+  </symbol>
+
+  <symbol id="brand-drop" viewBox="0 0 24 24">
+    <path d="M12 2.5C9 7 5.5 10.6 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5z" fill="url(#g-drop)" stroke="#0A4FA8" stroke-width=".8"/>
+    <ellipse cx="9.6" cy="12.5" rx="1.8" ry="3" fill="#FFFFFF" opacity=".85" transform="rotate(-20 9.6 12.5)"/>
+  </symbol>
+
+  <!-- Dock -->
+  <symbol id="dock-home" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="28" fill="url(#g-blue)" stroke="#0A4FA8" stroke-width="1.2"/>
+    <path d="M18 33 32 21l14 12M22 30.5V45h8v-8h4v8h8V30.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="32" cy="17" rx="19" ry="11" fill="url(#g-gloss)"/>
+  </symbol>
+  <symbol id="dock-tags" viewBox="0 0 64 64">
+    <use href="#folder"/>
+    <path d="M24 32h12l6 6-6 6H24z" fill="#FFFFFF" stroke="#2E74BC" stroke-width="1.2"/>
+    <circle cx="28" cy="38" r="1.8" fill="#2E74BC"/>
+  </symbol>
+  <symbol id="dock-about" viewBox="0 0 64 64">
+    <rect x="6" y="12" width="52" height="40" rx="7" fill="url(#g-alu)" stroke="#7C838B" stroke-width="1.2"/>
+    <rect x="11" y="18" width="20" height="28" rx="4" fill="url(#g-blue)" stroke="#0A4FA8"/>
+    <circle cx="21" cy="28" r="5" fill="#FFFFFF"/>
+    <path d="M13.5 44c1.5-5 4.3-7.5 7.5-7.5s6 2.5 7.5 7.5z" fill="#FFFFFF"/>
+    <path d="M36 22h16M36 29h12M36 36h16M36 43h9" stroke="#6B737C" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M8 18a6 6 0 0 1 6-5h36a6 6 0 0 1 6 5v6H8z" fill="url(#g-gloss)" opacity=".8"/>
+  </symbol>
+  <symbol id="dock-contact" viewBox="0 0 64 64">
+    <rect x="5" y="14" width="54" height="36" rx="5" fill="url(#g-env)" stroke="#5A86B5" stroke-width="1.4"/>
+    <path d="M6 16.5 32 36 58 16.5" fill="none" stroke="#5A86B5" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M6 48 25 31M58 48 39 31" stroke="#A9C3DE" stroke-width="1.4"/>
+    <rect x="44" y="19" width="10" height="12" rx="1.5" fill="url(#g-lime)" stroke="#3F7A0C"/>
+    <path d="M7 17h50v8H7z" fill="url(#g-gloss)" opacity=".6"/>
+  </symbol>
+  <symbol id="dock-archive" viewBox="0 0 64 64">
+    <g transform="rotate(-14 20 36)"><rect x="6" y="20" width="26" height="30" rx="3" fill="#F2B630" stroke="#8A6208"/></g>
+    <g transform="rotate(14 44 36)"><rect x="32" y="20" width="26" height="30" rx="3" fill="#E0443A" stroke="#85221B"/></g>
+    <rect x="17" y="14" width="30" height="36" rx="3" fill="url(#g-blue)" stroke="#0A4FA8" stroke-width="1.2"/>
+    <rect x="17" y="14" width="30" height="6" rx="3" fill="url(#g-alu)"/>
+    <path d="M22 28h20M22 33h14M22 38h18" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+    <path d="M18 21h28v10H18z" fill="url(#g-gloss)" opacity=".55"/>
+  </symbol>
+  <symbol id="dock-rss" viewBox="0 0 64 64">
+    <rect x="6" y="6" width="52" height="52" rx="13" fill="url(#g-limebox)" stroke="#3F7A0C" stroke-width="1.2"/>
+    <circle cx="21" cy="43" r="4.2" fill="#FFFFFF"/>
+    <path d="M17 29a18 18 0 0 1 18 18M17 18a29 29 0 0 1 29 29" fill="none" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M8 19a12 12 0 0 1 12-11h24a12 12 0 0 1 12 11v8H8z" fill="url(#g-gloss)" opacity=".75"/>
+  </symbol>
+  <symbol id="alert-warn" viewBox="0 0 64 64">
+    <path d="M32 5 61 57H3z" fill="url(#g-warn)" stroke="#9A6504" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M32 22v17" stroke="#1B1B1B" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="32" cy="48" r="3.6" fill="#1B1B1B"/>
+    <path d="M32 9 50 41H14z" fill="url(#g-gloss)" opacity=".55"/>
+  </symbol>
+
+  <!-- Small glyphs -->
+  <symbol id="i-chev" viewBox="0 0 8 8"><path d="M2 0.5 6 4 2 7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-back" viewBox="0 0 12 12"><path d="M8 1.5 3.5 6 8 10.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 12 12"><circle cx="5" cy="5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m7.8 7.8 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 14 14"><rect x="1.5" y="2.5" width="11" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 5.5h11M4.5 1v3M9.5 1v3" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 3.8V7l2.2 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 14 14"><circle cx="7" cy="4.6" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 13c.6-3 2.6-4.6 5-4.6s4.4 1.6 5 4.6" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 14 14"><path d="M4.5 3.5h8M4.5 7h8M4.5 10.5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="1.8" cy="3.5" r="1" fill="currentColor"/><circle cx="1.8" cy="7" r="1" fill="currentColor"/><circle cx="1.8" cy="10.5" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 12 12"><circle cx="2.2" cy="9.8" r="1.5" fill="currentColor"/><path d="M1 5.2a5.8 5.8 0 0 1 5.8 5.8M1 1a10 10 0 0 1 10 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+</svg>

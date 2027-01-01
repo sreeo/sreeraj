@@ -1,16 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Window from '../components/Window.astro';
+import Icon from '../components/Icon.astro';
 ---
-
-<BaseLayout title="Misprint — sreeraj.dev" description="This page didn't make it through the press.">
-  <section class="misprint">
-    <span class="kicker">Error 404 · page not found</span>
-    <h1 class="page-title overprint" data-ink="Misprint">Misprint</h1>
-    <p class="page-description">
-      This page jammed in the drum and never came out the other side. Re-inking<span class="cursor-blink" aria-hidden="true"></span>
-    </p>
-    <p style="margin-top:32px;font-family:var(--font-stamp);font-weight:700">
-      <a class="ink-link" href="/">Back to the cover</a> &nbsp;·&nbsp; <a class="ink-link" href="/archive/">Browse back issues</a>
-    </p>
-  </section>
+<BaseLayout title="Not found — sreeraj.dev" description="This page could not be found.">
+  <Window title="sreeraj.dev" class="alert" as="section" labelledby="nf-title">
+    <div class="alert-body" role="alertdialog" aria-labelledby="nf-title" aria-describedby="nf-desc">
+      <Icon name="alert-warn" />
+      <div>
+        <h1 id="nf-title">The page you asked for could not be found.</h1>
+        <p id="nf-desc">It may have been moved, renamed or put in the Trash. Check the address, or head back to the column view and look for it there.</p>
+      </div>
+      <div class="alert-actions">
+        <a class="aqua-btn" href="/tags/">Browse Tags</a>
+        <a class="gel-btn is-default" href="/">Go Home</a>
+      </div>
+    </div>
+  </Window>
 </BaseLayout>

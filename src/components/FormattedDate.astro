@@ -1,16 +1,6 @@
 ---
-interface Props {
-  date: Date;
-  format?: 'short' | 'long' | 'stamp';
-}
-const { date, format = 'short' } = Astro.props;
-const opts: Record<string, Intl.DateTimeFormatOptions> = {
-  short: { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' },
-  long: { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' },
-  stamp: { day: '2-digit', month: '2-digit', year: '2-digit', timeZone: 'UTC' },
-};
-let text = date.toLocaleDateString('en-GB', opts[format]);
-if (format === 'stamp') text = text.replace(/\//g, '.');
+import { fmtDate } from '../utils/posts';
+interface Props { date: Date; style?: 'short' | 'long' }
+const { date, style = 'short' } = Astro.props;
 ---
-
-<time datetime={date.toISOString()}>{text}</time>
+<time datetime={date.toISOString()}>{fmtDate(date, style)}</time>
